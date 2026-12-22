@@ -166,10 +166,10 @@ for i,(slug,title,desc) in enumerate(data['meta']):
  body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
  section=f'<p class="lead">{esc(desc)}</p>'
  if i==0:
-  aisle=''.join(f'<a class="sr-aisle {side}" data-z="{z}" href="{href}"><img data-src="/assets/{img}.webp" alt="{alt}"><span>{label} {arrow_svg}</span></a>' for side,z,href,img,alt,label in [
+  aisle=''.join(f'<a class="sr-aisle {side}" data-z="{z}" href="{href}"><img src="/assets/{img}.webp" alt="{alt}" decoding="async"><span>{label} {arrow_svg}</span></a>' for side,z,href,img,alt,label in [
    ('left',0.24,'/transportation','road','Road transportation fleet','Road transportation'),
    ('right',0.24,'/private-railway','railwaysiding','Private railway siding in Nagpur','Private railway siding')])
-  gallery=''.join(f'<a class="sr-frame {cls}" href="{href}"><img data-src="/assets/{img}.webp" alt="{alt}"><span>{label} {arrow_svg}</span></a>' for cls,href,img,alt,label in [
+  gallery=''.join(f'<a class="sr-frame {cls}" href="{href}"><img src="/assets/{img}.webp" alt="{alt}" decoding="async"><span>{label} {arrow_svg}</span></a>' for cls,href,img,alt,label in [
    ('founder-frame','/founder','founder-1__sharpen','Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics','Our founder'),
    ('','/warehouse','warehouse-bg','Open and covered warehousing in Nagpur','Warehousing'),
    ('center','/steel-stockyard-nagpur','steel','Steel stockyard and overhead EOT cranes','Steel stockyard'),

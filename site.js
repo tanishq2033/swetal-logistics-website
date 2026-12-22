@@ -148,8 +148,8 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         el.style.right = isLeft ? 'auto' : '12px';
         el.style.transform = `translate3d(0,calc(-50% + ${liftY.toFixed(1)}px),0) scale(${sc.toFixed(3)})`;
       } else if (w <= 960) {
-        const local = (p - (z0 - 0.28)) / 0.52;
-        vis = clamp(local * 2.2) * clamp((1.15 - local) * 2.1);
+        const local = (p - (z0 - 0.14)) / 0.52;
+        vis = clamp(local * 2.4) * clamp((1.08 - local) * 2.2);
         op = vis * 0.94;
         el.style.top = '50%';
         el.style.left = isLeft ? '50%' : 'auto';
@@ -159,8 +159,8 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const rot = -dir * (42 - local * 14);
         el.style.transform = `translate3d(${isLeft ? `calc(-100% + ${xPct.toFixed(2)}vw)` : `calc(100% + ${xPct.toFixed(2)}vw)`},-48%,${zPx.toFixed(0)}px) rotateY(${rot.toFixed(1)}deg)`;
       } else {
-        const local = (p - (z0 - 0.28)) / 0.52;
-        vis = clamp(local * 2.2) * clamp((1.15 - local) * 2.1);
+        const local = (p - (z0 - 0.14)) / 0.52;
+        vis = clamp(local * 2.4) * clamp((1.08 - local) * 2.2);
         op = vis * 0.94;
         el.style.top = '50%';
         el.style.left = isLeft ? '50%' : 'auto';
