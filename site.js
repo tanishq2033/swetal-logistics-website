@@ -1,23 +1,31 @@
 const get = selector => document.querySelector(selector);
 const menu = get('#menu');
 const header = get('header');
-menu.onclick = () => {
-  const open = get('nav').classList.toggle('open');
-  menu.setAttribute('aria-expanded', open);
+const nav = header.querySelector('nav');
+
+function setMenuOpen(open) {
+  nav.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
   header.classList.toggle('menu-open', open);
-};
+  if (!open) nav.querySelectorAll('details[open]').forEach(item => { item.open = false; });
+}
+
+menu.onclick = () => setMenuOpen(!nav.classList.contains('open'));
 document.addEventListener('click', event => {
-  document.querySelectorAll('details').forEach(item => {
+  if (nav.classList.contains('open') &&
+      !menu.contains(event.target) &&
+      (!nav.contains(event.target) || event.target.closest('a[href]'))) {
+    setMenuOpen(false);
+  }
+  document.querySelectorAll('details[open]').forEach(item => {
     if (!item.contains(event.target)) item.open = false;
   });
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    get('nav').classList.remove('open');
-    header.classList.remove('menu-open');
-    menu.setAttribute('aria-expanded', 'false');
-    document.querySelectorAll('details').forEach(item => item.open = false);
-  }
+  if (event.key !== 'Escape') return;
+  const wasOpen = nav.classList.contains('open');
+  setMenuOpen(false);
+  if (wasOpen) menu.focus();
 });
 function chooseExploreTopics() {
   document.querySelectorAll('[data-random-topics]').forEach(grid => {
@@ -81,6 +89,25 @@ if (brandIntro) {
   }
 }
 const showroom = get('#showroom');
+// Reveal homepage content once as it enters view, without a scroll listener.
+if (showroom && 'IntersectionObserver' in window && 'animate' in Element.prototype) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const entrance = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entrance.unobserve(entry.target);
+      if (motion.matches) continue;
+      entry.target.animate([
+        { opacity: 0.72, transform: 'translateY(12px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+  }, { threshold: 0.12 });
+  document.querySelectorAll(
+    '.facts > div, .founder > div, main .sec-head, #services .card-body'
+  ).forEach(element => entrance.observe(element));
+}
+
 if (showroom) {
   const deferredImages = [...showroom.querySelectorAll('img[data-src]')];
   const loadDeferredImages = () => {
