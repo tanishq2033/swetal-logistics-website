@@ -320,23 +320,30 @@ if (contact) get('#email').onclick = () => {
   location.href = 'mailto:swetal.logistics@gmail.com?subject=Logistics%20enquiry&body=' + encodeURIComponent(body);
 };
 
-// Mobile auto-advancing client reviews carousel (8s left->right + manual controls)
-const reviewSection = get('#reviews');
-if (reviewSection) {
-  const track = reviewSection.querySelector('.review-grid');
-  const cards = [...track.querySelectorAll('.review-card')];
-  const prevBtn = reviewSection.querySelector('[data-rev-prev]');
-  const nextBtn = reviewSection.querySelector('[data-rev-next]');
-  const toggleBtn = reviewSection.querySelector('[data-rev-toggle]');
-  const counter = reviewSection.querySelector('[data-rev-count]');
-  const mqMobile = matchMedia('(max-width: 680px)');
+// Editorial client reviews showcase (desktop + phone, 8s auto-advance + swipe + manual controls)
+const revShowcase = get('.rev-showcase');
+if (revShowcase) {
+  const stage = revShowcase.querySelector('.rev-stage');
+  const slides = [...revShowcase.querySelectorAll('.rev-slide')];
+  const prevBtn = revShowcase.querySelector('[data-rev-prev]');
+  const nextBtn = revShowcase.querySelector('[data-rev-next]');
+  const toggleBtn = revShowcase.querySelector('[data-rev-toggle]');
+  const counter = revShowcase.querySelector('[data-rev-count]');
+  const barWrap = revShowcase.querySelector('.rev-progress');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
   let paused = reduced;
+  let hovering = false;
   let timer = null;
-  let scrollTick = null;
+  let touchStartX = null;
 
-  const fmt = n => String(n + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
+  const fmt = n => String(n + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  const resetBar = running => {
+    if (!barWrap) return;
+    barWrap.classList.remove('run');
+    void barWrap.offsetWidth;
+    if (running) barWrap.classList.add('run');
+  };
   const updateUI = () => {
     if (counter) counter.textContent = fmt(index);
     if (toggleBtn) {
@@ -344,19 +351,20 @@ if (reviewSection) {
       toggleBtn.setAttribute('aria-label', paused ? 'Play auto scroll' : 'Pause auto scroll');
     }
   };
-  const goTo = (next, smooth = true) => {
-    index = (next + cards.length) % cards.length;
-    if (mqMobile.matches && cards[index]) {
-      const target = cards[index].offsetLeft - track.offsetLeft;
-      track.scrollTo({left: target, behavior: smooth ? 'smooth' : 'auto'});
-    }
+  const goTo = next => {
+    index = (next + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === index));
     updateUI();
   };
-  const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
+  const stopTimer = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    resetBar(false);
+  };
   const startTimer = () => {
     stopTimer();
-    if (!paused && mqMobile.matches && !document.hidden && cards.length > 1) {
-      timer = setInterval(() => goTo(index + 1, true), 8000);
+    if (!paused && !hovering && !document.hidden && slides.length > 1) {
+      resetBar(true);
+      timer = setTimeout(() => { goTo(index + 1); startTimer(); }, 8000);
     }
   };
 
@@ -364,27 +372,18 @@ if (reviewSection) {
   if (nextBtn) nextBtn.onclick = () => { goTo(index + 1); startTimer(); };
   if (toggleBtn) toggleBtn.onclick = () => { paused = !paused; updateUI(); startTimer(); };
 
-  track.addEventListener('scroll', () => {
-    if (!mqMobile.matches) return;
-    clearTimeout(scrollTick);
-    scrollTick = setTimeout(() => {
-      const step = cards[1] ? Math.max(1, cards[1].offsetLeft - cards[0].offsetLeft) : Math.max(1, track.clientWidth);
-      const nearest = Math.round(track.scrollLeft / step);
-      if (nearest >= 0 && nearest < cards.length && nearest !== index) {
-        index = nearest;
-        updateUI();
-        startTimer();
-      }
-    }, 90);
+  revShowcase.addEventListener('pointerenter', () => { hovering = true; stopTimer(); });
+  revShowcase.addEventListener('pointerleave', () => { hovering = false; startTimer(); });
+  stage.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; stopTimer(); }, {passive:true});
+  stage.addEventListener('touchend', e => {
+    if (touchStartX !== null) {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 45) goTo(index + (dx < 0 ? 1 : -1));
+      touchStartX = null;
+    }
+    startTimer();
   }, {passive:true});
-
-  track.addEventListener('touchstart', stopTimer, {passive:true});
-  track.addEventListener('touchend', startTimer, {passive:true});
   document.addEventListener('visibilitychange', () => document.hidden ? stopTimer() : startTimer());
-  mqMobile.addEventListener('change', () => {
-    if (!mqMobile.matches) { stopTimer(); track.scrollLeft = 0; }
-    else startTimer();
-  });
 
   updateUI();
   startTimer();

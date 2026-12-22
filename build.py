@@ -148,16 +148,20 @@ partners=[
 ]
 partners_html='<section class="partners" aria-label="Our partners and clients"><div class="sec-head"><div><small>Trusted by industry leaders</small><h2>Our partners</h2></div><p>Long-standing warehousing, rail siding and road transport relationships across steel, infrastructure, paints, pharma and agri-business.</p></div><div class="partner-grid">'+''.join(f'<div class="partner-cell"><img loading="lazy" src="/assets/partners/{slug}.webp" alt="{esc(name)}"></div>' for slug,name in partners)+'</div></section>'
 def render_reviews(items,inline=False,more_link=False):
- cards_html=''.join(
-  f'<figure class="review-card"><blockquote>“{esc(t["quote"])}”</blockquote><figcaption><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="46" height="46"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span><time>{esc(t["date"])}</time></div></figcaption></figure>'
-  for t in items
- )
+ if inline:
+  rows_html=''.join(
+   f'<article class="review-row"><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="52" height="52"><div><blockquote>“{esc(t["quote"])}”</blockquote><footer><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span><time>{esc(t["date"])}</time></footer></div></article>'
+   for t in items
+  )
+  return f'<section class="reviews reviews-inline" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power, Indian Railways and logistics leaders who visited our Nagpur park.</p></div><div class="review-list">{rows_html}</div></section>'
  total=len(items)
- nav=f'<div class="review-nav" aria-label="Review controls"><button type="button" data-rev-prev aria-label="Previous review">←</button><button type="button" data-rev-next aria-label="Next review">→</button><span data-rev-count>01 / {total:02d}</span><button type="button" data-rev-toggle aria-label="Pause auto scroll">Ⅱ</button></div>'
- cls='reviews reviews-inline' if inline else 'reviews'
- more=f'<div class="reviews-more"><a class="btn-ghost" href="/experience#reviews">Read all {len(data["testimonials"])} reviews {arrow_svg}</a></div>' if more_link else ''
- return f'<section class="{cls}" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power, Indian Railways and logistics leaders who visited and audited our Nagpur park.</p></div><div class="review-grid">{cards_html}</div>{nav}{more}</section>'
-reviews_home=render_reviews(data['testimonials'][:6],more_link=True)
+ slides=''.join(
+  f'<figure class="rev-slide{" active" if idx==0 else ""}"><div class="rev-body"><span class="rev-mark" aria-hidden="true">“</span><blockquote>{esc(t["quote"])}</blockquote></div><figcaption><img loading="{"eager" if idx==0 else "lazy"}" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="64" height="64"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span><time>{esc(t["date"])}</time></div></figcaption></figure>'
+  for idx,t in enumerate(items)
+ )
+ more=f'<a class="rev-all" href="/experience#reviews">View all {total} {arrow_svg}</a>' if more_link else ''
+ return f'<section class="reviews rev-showcase" id="reviews" aria-label="Client reviews"><div class="rev-head"><small>Client feedback</small>{more}</div><div class="rev-stage">{slides}</div><div class="rev-controls"><div class="rev-btns"><button type="button" data-rev-prev aria-label="Previous review">←</button><button type="button" data-rev-next aria-label="Next review">→</button></div><div class="rev-progress" aria-hidden="true"><i data-rev-bar></i></div><span data-rev-count>01 / {total:02d}</span><button type="button" class="rev-pause" data-rev-toggle aria-label="Pause auto scroll">Ⅱ</button></div></section>'
+reviews_home=render_reviews(data['testimonials'],more_link=True)
 reviews_all=render_reviews(data['testimonials'],inline=True)
 for i,(slug,title,desc) in enumerate(data['meta']):
  body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
