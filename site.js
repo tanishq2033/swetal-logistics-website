@@ -105,7 +105,7 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const zEase = ease(p);
     const shiftX = -mx * 1.4;
     const shiftY = -my * 0.9;
-    hall.style.transform = `translate3d(${shiftX.toFixed(3)}%,${shiftY.toFixed(3)}%,0) scale(${(1.02 + zEase * 1.28).toFixed(4)})`;
+    hall.style.transform = `translate3d(${shiftX.toFixed(3)}%,${shiftY.toFixed(3)}%,0) scale(${(1.02 + zEase * 1.48).toFixed(4)})`;
     beam.style.opacity = (0.35 + Math.sin(p * Math.PI) * 0.45).toFixed(3);
     beam.style.transform = `translate3d(${((p - 0.5) * 8).toFixed(2)}%,${(-p * 4).toFixed(2)}%,0) scale(${(1 + p * 0.25).toFixed(4)})`;
     vig.style.opacity = (1 - clamp((p - 0.08) / 0.55) * 0.62).toFixed(3);
@@ -122,7 +122,7 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const tiltOn = innerWidth > 680 ? clamp((p - 0.55) / 0.45) : 0;
     const wallRotY = -mx * 3.5 * tiltOn;
     const wallRotX = my * 2 * tiltOn;
-    const wallOp = innerWidth <= 680 ? clamp((p - 0.50) / 0.28) : clamp((p - 0.12) / 0.42);
+    const wallOp = innerWidth <= 680 ? clamp((p - 0.52) / 0.26) : clamp((p - 0.12) / 0.42);
     wall.style.transform = `translate3d(-50%,calc(-50% + ${wallLift.toFixed(2)}%),0) scale(${wallScale.toFixed(4)}) rotateY(${wallRotY.toFixed(2)}deg) rotateX(${wallRotX.toFixed(2)}deg)`;
     wall.style.opacity = wallOp.toFixed(3);
     wall.style.visibility = wallOp > 0.01 ? 'visible' : 'hidden';
