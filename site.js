@@ -101,23 +101,32 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     wall.style.visibility = wallOp > 0.01 ? 'visible' : 'hidden';
     wall.classList.toggle('live', p > 0.72);
 
-    // Side corridor panels glide past left & right in 3D perspective
-    aisles.forEach(el => {
-      const z0 = Number(el.dataset.z);
-      const local = (p - (z0 - 0.28)) / 0.52;
-      const vis = clamp(local * 2.2) * clamp((1.15 - local) * 2.1);
-      const op = vis * 0.92;
-      const dir = el.classList.contains('left') ? -1 : 1;
-      const xPct = dir * (22 + local * 38);
-      const zPx = -520 + local * 940;
-      const rot = -dir * (48 - local * 16);
-      el.style.left = el.classList.contains('left') ? '50%' : 'auto';
-      el.style.right = el.classList.contains('right') ? '50%' : 'auto';
-      el.style.transform = `translate3d(${el.classList.contains('left') ? `calc(-100% + ${xPct.toFixed(2)}vw)` : `calc(100% + ${xPct.toFixed(2)}vw)`},-48%,${zPx.toFixed(0)}px) rotateY(${rot.toFixed(1)}deg)`;
-      el.style.opacity = op.toFixed(3);
-      el.style.visibility = op > 0.01 ? 'visible' : 'hidden';
-      el.classList.toggle('live', vis > 0.35);
-    });
+    // Side corridor panels glide past left & right in 3D perspective (desktop only)
+    if (innerWidth > 960) {
+      aisles.forEach(el => {
+        const z0 = Number(el.dataset.z);
+        const local = (p - (z0 - 0.28)) / 0.52;
+        const vis = clamp(local * 2.2) * clamp((1.15 - local) * 2.1);
+        const op = vis * 0.92;
+        const dir = el.classList.contains('left') ? -1 : 1;
+        const xPct = dir * (22 + local * 38);
+        const zPx = -520 + local * 940;
+        const rot = -dir * (48 - local * 16);
+        el.style.left = el.classList.contains('left') ? '50%' : 'auto';
+        el.style.right = el.classList.contains('right') ? '50%' : 'auto';
+        el.style.transform = `translate3d(${el.classList.contains('left') ? `calc(-100% + ${xPct.toFixed(2)}vw)` : `calc(100% + ${xPct.toFixed(2)}vw)`},-48%,${zPx.toFixed(0)}px) rotateY(${rot.toFixed(1)}deg)`;
+        el.style.opacity = op.toFixed(3);
+        el.style.visibility = op > 0.01 ? 'visible' : 'hidden';
+        el.classList.toggle('live', vis > 0.35);
+      });
+    } else {
+      aisles.forEach(el => {
+        el.style.transform = '';
+        el.style.opacity = '0';
+        el.style.visibility = 'hidden';
+        el.classList.remove('live');
+      });
+    }
 
     bar.style.width = (p * 100).toFixed(1) + '%';
     const mode = p < 0.28 ? 'ent' : p < 0.78 ? 'cor' : p > 0.85 ? 'end' : 'wal';

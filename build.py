@@ -1,10 +1,12 @@
 from pathlib import Path
 from html import escape as esc
 from urllib.parse import quote
+from xml.sax.saxutils import escape as xml_esc
 import json,os,re,shutil
 data=json.loads(Path('content.json').read_text())
 out=Path('public')
 base_path=os.environ.get('SITE_BASE_PATH','').rstrip('/')
+site_url=os.environ.get('SITE_URL','https://tanishq2033.github.io/swetal-logistics-website').rstrip('/')
 media_base_url=os.environ.get('SITE_MEDIA_BASE_URL','').rstrip('/')
 (out/'assets').mkdir(parents=True,exist_ok=True)
 for f in Path('assets').iterdir():
@@ -60,10 +62,34 @@ def cards(ids,indexed=False,random_topics=False):
  return f'<div class="{cls}"{attr}>'+''.join(items)+'</div>'
 def explore_cards(current):
  return cards([service for service in services if service!=current],random_topics=True)
+def canonical_url(path):
+ route='/' if path.strip('/') in ('','home') else '/'+path.strip('/')+'/'
+ return site_url+route
 def write(path,title,desc,body,preload=''):
  fonts='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">'
  intro='<div class="brand-intro" aria-hidden="true"><div class="bi-inner"><img src="/assets/mukund-group-logo.png" alt="" decoding="sync" fetchpriority="high"><span class="bi-line"></span></div></div>' if path=='/home' else ''
- html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/assets/logo.png">{preload}{fonts}<link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script></head><body data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
+ canonical=canonical_url(path)
+ image_url=site_url+'/assets/warehouse-hall.webp'
+ organization={
+  '@context':'https://schema.org',
+  '@type':'Organization',
+  'name':'Swetal Logistics',
+  'url':site_url+'/',
+  'logo':site_url+'/assets/logo.png',
+  'email':'swetal.logistics@gmail.com',
+  'telephone':['+91 98222 02660','+91 98222 39884'],
+  'address':{
+   '@type':'PostalAddress',
+   'streetAddress':'16 Km Stone, NH-53, Bhandara Road, Mahalgaon',
+   'addressLocality':'Nagpur',
+   'postalCode':'441202',
+   'addressRegion':'Maharashtra',
+   'addressCountry':'IN'
+  },
+  'sameAs':['https://www.linkedin.com/showcase/swetal-logistics/']
+ }
+ structured_data=f'<script type="application/ld+json">{json.dumps(organization,ensure_ascii=False)}</script>' if path=='/home' else ''
+ html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Swetal Logistics"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canonical)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:alt" content="Swetal Logistics warehouse in Nagpur"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{esc(image_url)}"><link rel="icon" href="/assets/logo.png">{structured_data}{preload}{fonts}<link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script></head><body data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
  if base_path:
   html=re.sub(r'((?:href|src)=")/',lambda match:match.group(1)+base_path+'/',html)
  file=out/path.strip('/')/'index.html'
@@ -182,7 +208,15 @@ for i,(slug,title,desc) in enumerate(data['meta']):
  cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p>16 Km Stone, NH-53, Bhandara Road, Nagpur &nbsp;·&nbsp; <a href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
  preload='<link rel="preload" as="image" href="/assets/mukund-group-logo.png" fetchpriority="high"><link rel="preload" as="image" href="/assets/warehouse-hall.webp" fetchpriority="high">' if i==0 else ''
  write(paths[i],title,desc,body+'<section id="services">'+section+'</section>'+extra_bottom+cta,preload)
-not_found='<title>Page not found</title><h1>Page not found</h1><a href="/home">Return to Swetal Logistics</a>'
+not_found='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page not found | Swetal Logistics</title></head><body><h1>Page not found</h1><a href="/home">Return to Swetal Logistics</a></body></html>'
 if base_path:
  not_found=not_found.replace('href="/','href="'+base_path+'/')
 (out/'404.html').write_text(not_found)
+sitemap_urls=[canonical_url(path) for path,_,_ in data['meta']]
+sitemap_urls.extend(canonical_url('/blog/'+post[0]) for post in data['posts'])
+sitemap='''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+'''+''.join(f'  <url><loc>{xml_esc(url)}</loc></url>\n' for url in sitemap_urls)+'''</urlset>
+'''
+(out/'sitemap.xml').write_text(sitemap)
+(out/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {site_url}/sitemap.xml\n')

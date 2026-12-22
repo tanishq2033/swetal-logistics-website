@@ -28,6 +28,7 @@ jobs:
       - run: python build.py
         env:
           SITE_BASE_PATH: /swetal-logistics-website
+          SITE_URL: https://tanishq2033.github.io/swetal-logistics-website
           SITE_MEDIA_BASE_URL: https://github.com/tanishq2033/swetal-logistics-website/releases/download/media-v1
       - uses: actions/upload-pages-artifact@v3
         with:
