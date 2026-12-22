@@ -9,6 +9,10 @@ media_base_url=os.environ.get('SITE_MEDIA_BASE_URL','').rstrip('/')
 (out/'assets').mkdir(parents=True,exist_ok=True)
 for f in Path('assets').iterdir():
  if f.suffix in ('.webp','.png') or (f.suffix=='.mp4' and not media_base_url):shutil.copy2(f,out/'assets')
+if (Path('assets')/'partners').is_dir():
+ (out/'assets'/'partners').mkdir(parents=True,exist_ok=True)
+ for f in (Path('assets')/'partners').iterdir():
+  if f.suffix in ('.webp','.png'):shutil.copy2(f,out/'assets'/'partners')
 for f in ['site.css','site.js']:shutil.copy2(f,out)
 names=['Home','About Swetal','Our founder','Awards & certifications','Client experience','Why Nagpur','Our team','Warehousing','Road transportation','Material handling','Private railway siding','Cold storage','Supply chain management','Infrastructure','Sustainability','Insights','Careers','Contact us','Third-party logistics','Steel stockyard','Carrying & forwarding']
 images='road road-4 founder-1__sharpen award material road-5 team-3 warehouse-bg road material railwaysiding cold management infrastructure solar-panel-1 DISPATCH supply2 gate truck-ai steel DISPATCH'.split()
@@ -43,19 +47,23 @@ footer=f'''<footer><div>{logo}<p>A Mukund Group company</p><a class="ext" href="
 <button id="chat" aria-label="Enquire on WhatsApp">Chat with us {arrow_svg}</button>
 <dialog id="guide"><button class="close" aria-label="Close">×</button><h2>How can we help?</h2><form id="quick"><label>Service<select name="service">{''.join('<option>'+names[i]+'</option>' for i in services)}</select></label><label>Your requirement<textarea required name="note" placeholder="Cargo, volume and destination"></textarea></label><button class="btn">Continue to WhatsApp {arrow_svg}</button></form></dialog>
 <dialog id="player"><button class="close" aria-label="Close film">×</button><div></div></dialog>'''
-def cards(ids,indexed=False):
+def cards(ids,indexed=False,random_topics=False):
  items=[]
  for idx,i in enumerate(ids,1):
   tag,blurb=service_blurbs.get(i,('',''))
   meta=f'<div class="card-meta"><span>{idx:02d}</span><em>{tag}</em></div>' if indexed else ''
   desc=f'<p>{esc(blurb)}</p>' if blurb else ''
-  items.append(f'<a class="card" href="{paths[i]}"><div class="card-img"><img loading="lazy" src="/assets/{images[i]}.webp" alt="{esc(names[i])}"></div><div class="card-body">{meta}<h3>{esc(names[i])} {arrow_svg}</h3>{desc}</div></a>')
+  hidden=' hidden' if random_topics and idx>3 else ''
+  items.append(f'<a class="card"{hidden} href="{paths[i]}"><div class="card-img"><img loading="lazy" src="/assets/{images[i]}.webp" alt="{esc(names[i])}"></div><div class="card-body">{meta}<h3>{esc(names[i])} {arrow_svg}</h3>{desc}</div></a>')
  cls='ledger' if indexed else 'grid'
- return f'<div class="{cls}">'+''.join(items)+'</div>'
-def write(path,title,desc,body):
+ attr=' data-random-topics' if random_topics else ''
+ return f'<div class="{cls}"{attr}>'+''.join(items)+'</div>'
+def explore_cards(current):
+ return cards([service for service in services if service!=current],random_topics=True)
+def write(path,title,desc,body,preload=''):
  fonts='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">'
- intro='<div class="brand-intro" aria-hidden="true"><img src="/assets/mukund-group-logo.png" alt=""></div>' if path=='/home' else ''
- html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/assets/logo.png">{fonts}<link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script></head><body data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
+ intro='<div class="brand-intro" aria-hidden="true"><div class="bi-inner"><img src="/assets/mukund-group-logo.png" alt="" decoding="sync" fetchpriority="high"><span class="bi-line"></span></div></div>' if path=='/home' else ''
+ html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/assets/logo.png">{preload}{fonts}<link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script></head><body data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
  if base_path:
   html=re.sub(r'((?:href|src)=")/',lambda match:match.group(1)+base_path+'/',html)
  file=out/path.strip('/')/'index.html'
@@ -91,6 +99,23 @@ details[8].append(('Fleet capacity','Over 300 owned and 410 attached vehicles, i
 details[18].append(('Industries served','Steel, construction, agriculture, retail, chemicals, paints, tools and pharmaceuticals. The team has handled automotive spare parts since 2006.'))
 details[19].append(('Tata Steel recognition','Tata Steel recognised the Nagpur yard in 2016 and gave it the Best Vendor Service Award for 2017–18.'))
 films={7:['Swetal'],8:['suraksh'],9:['Swetal','bytrain'],10:['Kanhan-railway','bytrain-update','railway-update']}
+partners=[
+ ('tata','Tata'),
+ ('tata-hitachi','Tata Hitachi'),
+ ('tata-agrico','Tata Agrico'),
+ ('jindal','Jindal Steel & Power'),
+ ('jsw','JSW'),
+ ('ashok-leyland','Ashok Leyland'),
+ ('uttam','Uttam'),
+ ('welspun','Welspun'),
+ ('asian-paints','Asian Paints'),
+ ('deepak-fertilizers','Deepak Fertilizers & Petrochemicals'),
+ ('medplus','MedPlus'),
+ ('suruchi','Suruchi'),
+ ('karias','Karia’s'),
+ ('shah-nanji-nagsi','Shah Nanji Nagsi'),
+]
+partners_html='<section class="partners" aria-label="Our partners and clients"><div class="sec-head"><div><small>Trusted by industry leaders</small><h2>Our partners</h2></div><p>Long-standing warehousing, rail siding and road transport relationships across steel, infrastructure, paints, pharma and agri-business.</p></div><div class="partner-grid">'+''.join(f'<div class="partner-cell"><img loading="lazy" src="/assets/partners/{slug}.webp" alt="{esc(name)}"></div>' for slug,name in partners)+'</div></section>'
 for i,(slug,title,desc) in enumerate(data['meta']):
  body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
  section=f'<p class="lead">{esc(desc)}</p>'
@@ -108,7 +133,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
    ('','/awards','award','CII SCALE and Tata Steel vendor awards','Awards')])
   body=f'''<section class="showroom" id="showroom" aria-label="Swetal Logistics virtual warehouse showroom">
   <div class="sr-stage">
-   <div class="sr-hall"><img src="/assets/warehouse-hall.webp" alt="Inside a sunlit industrial logistics warehouse"></div>
+   <div class="sr-hall"><img src="/assets/warehouse-hall.webp" alt="Inside a sunlit industrial logistics warehouse" width="1344" height="756" fetchpriority="high" decoding="sync"></div>
    <div class="sr-beam" aria-hidden="true"></div>
    <canvas id="sr-dust" aria-hidden="true"></canvas>
    <div class="sr-vignette" aria-hidden="true"></div>
@@ -133,7 +158,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   section='<div class="sec-head"><div><small>Our capabilities</small><h2>Logistics services</h2></div><p>Storage, private rail siding and fleet dispatch run from one integrated park on Bhandara Road, Nagpur.</p></div>'+cards(services,indexed=True)+'<div class="sec-head sub"><div><small>Inside Swetal</small><h2>Group &amp; location</h2></div></div>'+cards([1,13,5])
  elif i==2:
   body=hero(names[i],'warehouse-hall','Swetal Logistics')
-  section=f'<div class="founder founder-inline"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div><div><small>Founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>{esc(desc)}</p></div></div>'+rows(details[i])+'<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+cards([1,6,13])
+  section=f'<div class="founder founder-inline"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div><div><small>Founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>{esc(desc)}</p></div></div>'+rows(details[i])+'<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
  elif i==15:
   section+='<div class="grid">'
   for j,(num,t,d,c,img,date) in enumerate(data['posts']):
@@ -150,11 +175,13 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   section=f'''<div class="split"><div><small>Nagpur office</small><h2>Get in touch</h2><div class="contact-list">{contact}</div></div><form id="contact" action="{data['endpoint']}" method="post"><label>Name<input name="name" autocomplete="name" required></label><label>Work email<input type="email" name="email" required></label><label>Phone<input type="tel" name="phone" required pattern="[+0-9 ()\\-]{{7,22}}"></label><label>Company<input name="company"></label><label>Message<textarea name="message"></textarea></label><div class="form-actions"><button class="btn">Send enquiry {arrow_svg}</button><button type="button" class="btn-ghost" id="email">Open in email app {arrow_svg}</button></div><output role="status"></output></form></div><iframe loading="lazy" title="Swetal Logistics, Mahalgaon" src="https://www.google.com/maps?q=Swetal+Logistic+Mahalgaon+Nagpur&amp;output=embed"></iframe>'''
  else:
   section+=rows(details[i])
-  if i==4:section+='<div class="sec-head sub"><div><h2>Project history</h2></div></div>'+''.join('<article>'+esc(record)+'</article>' for record in data['track'])
+  if i==4:section+='<div class="sec-head sub"><div><h2>Project history</h2></div></div>'+''.join('<article>'+esc(record)+'</article>' for record in data['track'])+partners_html.replace('class="partners"','class="partners partners-inline"')
   for j,f in enumerate(films.get(i,[])):section+=f'<button class="btn film-btn" data-film="{f}">▶ Watch film {j+1 if len(films[i])>1 else ""}</button> '
-  section+='<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+cards([x for x in ([7,10,8,9] if i in services else [1,6,13,4]) if x!=i][:3])
+  section+='<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
+ extra_bottom=partners_html if i==0 else ''
  cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p>16 Km Stone, NH-53, Bhandara Road, Nagpur &nbsp;·&nbsp; <a href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
- write(paths[i],title,desc,body+'<section id="services">'+section+'</section>'+cta)
+ preload='<link rel="preload" as="image" href="/assets/mukund-group-logo.png" fetchpriority="high"><link rel="preload" as="image" href="/assets/warehouse-hall.webp" fetchpriority="high">' if i==0 else ''
+ write(paths[i],title,desc,body+'<section id="services">'+section+'</section>'+extra_bottom+cta,preload)
 not_found='<title>Page not found</title><h1>Page not found</h1><a href="/home">Return to Swetal Logistics</a>'
 if base_path:
  not_found=not_found.replace('href="/','href="'+base_path+'/')
