@@ -223,7 +223,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   for j,f in enumerate(films.get(i,[])):section+=f'<button class="btn film-btn" data-film="{f}">▶ Watch film {j+1 if len(films[i])>1 else ""}</button> '
   section+='<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
  extra_bottom=(partners_html+reviews_home) if i==0 else ''
- cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p>16 Km Stone, NH-53, Bhandara Road, Nagpur &nbsp;·&nbsp; <a href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
+ cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p><a href="https://www.google.com/maps/search/?api=1&amp;query=Swetal+Logistic+Mahalgaon+Nagpur" target="_blank" rel="noopener noreferrer">16 Km Stone, NH-53, Bhandara Road, Nagpur</a> &nbsp;·&nbsp; <a href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
  preload='<link rel="preload" as="image" href="/assets/mukund-group-logo.png" fetchpriority="high"><link rel="preload" as="image" href="/assets/warehouse-hall.webp" fetchpriority="high">' if i==0 else ''
  write(paths[i],title,desc,body+'<section id="services">'+section+'</section>'+extra_bottom+cta,preload)
 not_found='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page not found | Swetal Logistics</title></head><body><h1>Page not found</h1><a href="/home">Return to Swetal Logistics</a></body></html>'
