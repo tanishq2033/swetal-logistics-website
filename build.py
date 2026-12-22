@@ -66,7 +66,8 @@ def canonical_url(path):
  route='/' if path.strip('/') in ('','home') else '/'+path.strip('/')+'/'
  return site_url+route
 def write(path,title,desc,body,preload=''):
- fonts='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">'
+ font_url='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap'
+ fonts=f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" href="{font_url}" as="style" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="{font_url}" rel="stylesheet"></noscript>'
  intro='<div class="brand-intro" aria-hidden="true"><div class="bi-inner"><img src="/assets/mukund-group-logo.png" alt="" decoding="sync" fetchpriority="high"><span class="bi-line"></span></div></div>' if path=='/home' else ''
  canonical=canonical_url(path)
  image_url=site_url+'/assets/warehouse-hall.webp'
@@ -146,12 +147,12 @@ for i,(slug,title,desc) in enumerate(data['meta']):
  body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
  section=f'<p class="lead">{esc(desc)}</p>'
  if i==0:
-  aisle=''.join(f'<a class="sr-aisle {side}" data-z="{z}" href="{href}"><img src="/assets/{img}.webp" alt="{alt}"><span>{label} {arrow_svg}</span></a>' for side,z,href,img,alt,label in [
+  aisle=''.join(f'<a class="sr-aisle {side}" data-z="{z}" href="{href}"><img data-src="/assets/{img}.webp" alt="{alt}"><span>{label} {arrow_svg}</span></a>' for side,z,href,img,alt,label in [
    ('left',0.24,'/transportation','road','Road transportation fleet','Road transportation'),
    ('right',0.24,'/private-railway','railwaysiding','Private railway siding in Nagpur','Private railway siding'),
    ('left',0.58,'/cold-storage','cold','Temperature-controlled cold storage','Cold storage'),
    ('right',0.58,'/material','material','Overhead cranes and material handling','Material handling')])
-  gallery=''.join(f'<a class="sr-frame {cls}" href="{href}"><img src="/assets/{img}.webp" alt="{alt}"><span>{label} {arrow_svg}</span></a>' for cls,href,img,alt,label in [
+  gallery=''.join(f'<a class="sr-frame {cls}" href="{href}"><img data-src="/assets/{img}.webp" alt="{alt}"><span>{label} {arrow_svg}</span></a>' for cls,href,img,alt,label in [
    ('founder-frame','/founder','founder-1__sharpen','Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics','Our founder'),
    ('','/warehouse','warehouse-bg','Open and covered warehousing in Nagpur','Warehousing'),
    ('center','/steel-stockyard-nagpur','steel','Steel stockyard and overhead EOT cranes','Steel stockyard'),
@@ -220,3 +221,9 @@ sitemap='''<?xml version="1.0" encoding="UTF-8"?>
 '''
 (out/'sitemap.xml').write_text(sitemap)
 (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {site_url}/sitemap.xml\n')
+(out/'_headers').write_text('''/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=86400
+''')

@@ -48,6 +48,27 @@ if (brandIntro) {
   }
 }
 const showroom = get('#showroom');
+if (showroom) {
+  const deferredImages = [...showroom.querySelectorAll('img[data-src]')];
+  const loadDeferredImages = () => {
+    deferredImages.forEach(image => {
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.src = image.dataset.src;
+      image.removeAttribute('data-src');
+    });
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || scrollY > 80) {
+    loadDeferredImages();
+  } else {
+    const loadOnScroll = () => {
+      if (scrollY <= 80) return;
+      loadDeferredImages();
+      removeEventListener('scroll', loadOnScroll);
+    };
+    addEventListener('scroll', loadOnScroll, {passive:true});
+  }
+}
 if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const stage = get('.sr-stage');
   const hall = get('.sr-hall');
