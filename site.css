@@ -281,7 +281,8 @@ dialog::backdrop{background:#05112ad8}
   .sr-wall{flex-wrap:wrap;justify-content:center;width:min(94vw,680px);gap:14px}
   .sr-frame,.sr-frame.center,.sr-frame.founder-frame{flex:0 1 30%;margin-bottom:0}
   .sr-frame:before,.sr-frame:after{display:none}
-  .sr-aisle{display:none}
+  .sr-aisle{width:clamp(140px,23vw,210px);padding:6px 6px 9px}
+  .sr-aisle span{font-size:10px;margin-top:7px}
 }
 @media(max-width:760px){
   .sec-head,.cta-band{flex-direction:column;align-items:flex-start;gap:18px}
@@ -305,6 +306,9 @@ dialog::backdrop{background:#05112ad8}
   .sr-hero{padding:92px 6vw 96px}
   .sr-hero h1{font-size:clamp(34px,11.2vw,54px)}
   .sr-hero .actions{gap:12px}
+  .sr-aisle{width:41vw;max-width:170px;min-width:130px;padding:5px 5px 8px}
+  .sr-aisle span{font-size:9.5px;margin-top:6px;letter-spacing:.06em;gap:4px}
+  .sr-aisle .ico{width:11px;height:11px}
   .sr-rail{gap:10px;font-size:10px;bottom:max(20px,env(safe-area-inset-bottom))}
   .sr-rail a{display:none}
   .ledger,.grid,.split,.review-grid{grid-template-columns:minmax(0,1fr)}
