@@ -226,6 +226,10 @@ iframe,video{width:100%;border:none;aspect-ratio:16/9;max-height:75vh;display:bl
 .review-card strong{font:600 13px/1.25 var(--font-display);letter-spacing:.01em;color:var(--navy)}
 .review-card span{font-size:12px;line-height:1.35;color:var(--muted)}
 .review-card time{font:500 11px/1.2 var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:#78869f;margin-top:2px}
+.review-nav{display:none;align-items:center;gap:10px;margin-top:16px}
+.review-nav button{width:38px;height:38px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:2px;color:var(--navy);font:600 14px/1 var(--font-display);transition:border-color .2s,background .2s,color .2s}
+.review-nav button:hover,.review-nav button:active{border-color:var(--red);background:var(--red);color:#fff}
+.review-nav span{margin:0 auto;font:600 11px/1 var(--font-display);letter-spacing:.14em;color:var(--muted);font-variant-numeric:tabular-nums}
 .reviews-more{margin-top:28px;display:flex;justify-content:flex-start}
 
 /* Full-Bleed Architectural CTA Band */
@@ -311,7 +315,11 @@ dialog::backdrop{background:#05112ad8}
   .sr-aisle .ico{width:11px;height:11px}
   .sr-rail{gap:10px;font-size:10px;bottom:max(20px,env(safe-area-inset-bottom))}
   .sr-rail a{display:none}
-  .ledger,.grid,.split,.review-grid{grid-template-columns:minmax(0,1fr)}
+  .ledger,.grid,.split{grid-template-columns:minmax(0,1fr)}
+  .review-grid{display:flex;gap:12px;background:transparent;border:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0 4px}
+  .review-grid::-webkit-scrollbar{display:none}
+  .review-card{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;border:1px solid var(--line);padding:22px 20px 20px}
+  .review-nav{display:flex}
   footer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 20px}
   footer>div:first-child{grid-column:1 / -1;flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:24px}
   footer>div:first-child p{margin-right:0}

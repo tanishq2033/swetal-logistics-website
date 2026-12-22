@@ -312,3 +312,73 @@ if (contact) get('#email').onclick = () => {
   const body = Array.from(new FormData(contact), ([name,value]) => name + ': ' + value).join('\n');
   location.href = 'mailto:swetal.logistics@gmail.com?subject=Logistics%20enquiry&body=' + encodeURIComponent(body);
 };
+
+// Mobile auto-advancing client reviews carousel (8s left->right + manual controls)
+const reviewSection = get('#reviews');
+if (reviewSection) {
+  const track = reviewSection.querySelector('.review-grid');
+  const cards = [...track.querySelectorAll('.review-card')];
+  const prevBtn = reviewSection.querySelector('[data-rev-prev]');
+  const nextBtn = reviewSection.querySelector('[data-rev-next]');
+  const toggleBtn = reviewSection.querySelector('[data-rev-toggle]');
+  const counter = reviewSection.querySelector('[data-rev-count]');
+  const mqMobile = matchMedia('(max-width: 680px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index = 0;
+  let paused = reduced;
+  let timer = null;
+  let scrollTick = null;
+
+  const fmt = n => String(n + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
+  const updateUI = () => {
+    if (counter) counter.textContent = fmt(index);
+    if (toggleBtn) {
+      toggleBtn.textContent = paused ? '▶' : 'Ⅱ';
+      toggleBtn.setAttribute('aria-label', paused ? 'Play auto scroll' : 'Pause auto scroll');
+    }
+  };
+  const goTo = (next, smooth = true) => {
+    index = (next + cards.length) % cards.length;
+    if (mqMobile.matches && cards[index]) {
+      const target = cards[index].offsetLeft - track.offsetLeft;
+      track.scrollTo({left: target, behavior: smooth ? 'smooth' : 'auto'});
+    }
+    updateUI();
+  };
+  const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
+  const startTimer = () => {
+    stopTimer();
+    if (!paused && mqMobile.matches && !document.hidden && cards.length > 1) {
+      timer = setInterval(() => goTo(index + 1, true), 8000);
+    }
+  };
+
+  if (prevBtn) prevBtn.onclick = () => { goTo(index - 1); startTimer(); };
+  if (nextBtn) nextBtn.onclick = () => { goTo(index + 1); startTimer(); };
+  if (toggleBtn) toggleBtn.onclick = () => { paused = !paused; updateUI(); startTimer(); };
+
+  track.addEventListener('scroll', () => {
+    if (!mqMobile.matches) return;
+    clearTimeout(scrollTick);
+    scrollTick = setTimeout(() => {
+      const step = cards[1] ? Math.max(1, cards[1].offsetLeft - cards[0].offsetLeft) : Math.max(1, track.clientWidth);
+      const nearest = Math.round(track.scrollLeft / step);
+      if (nearest >= 0 && nearest < cards.length && nearest !== index) {
+        index = nearest;
+        updateUI();
+        startTimer();
+      }
+    }, 90);
+  }, {passive:true});
+
+  track.addEventListener('touchstart', stopTimer, {passive:true});
+  track.addEventListener('touchend', startTimer, {passive:true});
+  document.addEventListener('visibilitychange', () => document.hidden ? stopTimer() : startTimer());
+  mqMobile.addEventListener('change', () => {
+    if (!mqMobile.matches) { stopTimer(); track.scrollLeft = 0; }
+    else startTimer();
+  });
+
+  updateUI();
+  startTimer();
+}

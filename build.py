@@ -152,9 +152,11 @@ def render_reviews(items,inline=False,more_link=False):
   f'<figure class="review-card"><blockquote>“{esc(t["quote"])}”</blockquote><figcaption><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="46" height="46"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span><time>{esc(t["date"])}</time></div></figcaption></figure>'
   for t in items
  )
+ total=len(items)
+ nav=f'<div class="review-nav" aria-label="Review controls"><button type="button" data-rev-prev aria-label="Previous review">←</button><button type="button" data-rev-next aria-label="Next review">→</button><span data-rev-count>01 / {total:02d}</span><button type="button" data-rev-toggle aria-label="Pause auto scroll">Ⅱ</button></div>'
  cls='reviews reviews-inline' if inline else 'reviews'
  more=f'<div class="reviews-more"><a class="btn-ghost" href="/experience#reviews">Read all {len(data["testimonials"])} reviews {arrow_svg}</a></div>' if more_link else ''
- return f'<section class="{cls}" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power, Indian Railways and logistics leaders who visited and audited our Nagpur park.</p></div><div class="review-grid">{cards_html}</div>{more}</section>'
+ return f'<section class="{cls}" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power, Indian Railways and logistics leaders who visited and audited our Nagpur park.</p></div><div class="review-grid">{cards_html}</div>{nav}{more}</section>'
 reviews_home=render_reviews(data['testimonials'][:6],more_link=True)
 reviews_all=render_reviews(data['testimonials'],inline=True)
 for i,(slug,title,desc) in enumerate(data['meta']):
