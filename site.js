@@ -325,6 +325,7 @@ const revShowcase = get('.rev-showcase');
 if (revShowcase) {
   const stage = revShowcase.querySelector('.rev-stage');
   const slides = [...revShowcase.querySelectorAll('.rev-slide')];
+  const tabs = [...revShowcase.querySelectorAll('.rev-tab')];
   const prevBtn = revShowcase.querySelector('[data-rev-prev]');
   const nextBtn = revShowcase.querySelector('[data-rev-next]');
   const toggleBtn = revShowcase.querySelector('[data-rev-toggle]');
@@ -354,8 +355,19 @@ if (revShowcase) {
   const goTo = next => {
     index = (next + slides.length) % slides.length;
     slides.forEach((s, i) => s.classList.toggle('active', i === index));
+    tabs.forEach((t, i) => t.classList.toggle('active', i === index));
+    if (tabs[index]) {
+      const r = tabs[index].parentElement;
+      const top = tabs[index].offsetTop;
+      const bot = top + tabs[index].offsetHeight;
+      if (top < r.scrollTop) r.scrollTop = top;
+      else if (bot > r.scrollTop + r.clientHeight) r.scrollTop = bot - r.clientHeight;
+    }
     updateUI();
   };
+  tabs.forEach((tab, i) => {
+    tab.onclick = () => { goTo(i); startTimer(); };
+  });
   const stopTimer = () => {
     if (timer) { clearTimeout(timer); timer = null; }
     resetBar(false);
