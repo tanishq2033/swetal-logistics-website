@@ -33,6 +33,17 @@ details a{display:block;padding:9px 12px;font-size:13.5px;font-weight:500;color:
 details a:hover{background:#f0f3f8;color:var(--red-dark)}
 #menu{display:none;color:#fff;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid #ffffff30;border-radius:2px}
 
+.brand-intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--navy-deep);pointer-events:none;animation:intro-depart .48s ease 1.55s forwards}
+.brand-intro img{display:block;width:min(62vw,360px);max-height:76svh;object-fit:contain;animation:mark-reveal 1.05s cubic-bezier(.2,.72,.24,1) both}
+@keyframes mark-reveal{
+  0%{opacity:0;clip-path:inset(0 0 100%);transform:translateY(12px) scale(.97)}
+  18%{opacity:1}
+  82%,100%{opacity:1;clip-path:inset(0);transform:translateY(0) scale(1)}
+}
+@keyframes intro-depart{
+  to{opacity:0;visibility:hidden}
+}
+
 /* Buttons */
 .btn,#chat{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--red);color:#fff;padding:12px 20px;border-radius:2px;font:600 13px/1 var(--font-display);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;transition:background .2s,transform .2s}
 .btn:hover,#chat:hover{background:var(--red-dark);transform:translateY(-1px)}
@@ -251,6 +262,7 @@ dialog::backdrop{background:#05112ad8}
 }
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .brand-intro{display:none}
   .showroom{height:auto}
   .sr-stage{position:relative;height:auto;min-height:100svh;display:grid;gap:32px;padding:120px var(--pad) 60px;align-content:center}
   .sr-hall{position:absolute;inset:0;transform:none!important}

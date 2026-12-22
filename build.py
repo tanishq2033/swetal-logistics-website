@@ -54,7 +54,8 @@ def cards(ids,indexed=False):
  return f'<div class="{cls}">'+''.join(items)+'</div>'
 def write(path,title,desc,body):
  fonts='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">'
- html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/assets/logo.png">{fonts}<link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script></head><body data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{header}<main>{body}</main>{footer}</body></html>'''
+ intro='<div class="brand-intro" aria-hidden="true"><img src="/assets/mukund-group-logo.png" alt=""></div>' if path=='/home' else ''
+ html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="icon" href="/assets/logo.png">{fonts}<link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script></head><body data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
  if base_path:
   html=re.sub(r'((?:href|src)=")/',lambda match:match.group(1)+base_path+'/',html)
  file=out/path.strip('/')/'index.html'
