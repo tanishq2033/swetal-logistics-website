@@ -1,6 +1,11 @@
 const get = selector => document.querySelector(selector);
 const menu = get('#menu');
-menu.onclick = () => menu.setAttribute('aria-expanded', get('nav').classList.toggle('open'));
+const header = get('header');
+menu.onclick = () => {
+  const open = get('nav').classList.toggle('open');
+  menu.setAttribute('aria-expanded', open);
+  header.classList.toggle('menu-open', open);
+};
 document.addEventListener('click', event => {
   document.querySelectorAll('details').forEach(item => {
     if (!item.contains(event.target)) item.open = false;
@@ -9,6 +14,7 @@ document.addEventListener('click', event => {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     get('nav').classList.remove('open');
+    header.classList.remove('menu-open');
     menu.setAttribute('aria-expanded', 'false');
     document.querySelectorAll('details').forEach(item => item.open = false);
   }
@@ -232,13 +238,15 @@ document.querySelectorAll('[data-film]').forEach(button => {
 player.onclose = () => get('#player div').replaceChildren();
 document.querySelectorAll('.close').forEach(button => button.onclick = () => button.closest('dialog').close());
 const chat = get('#chat');
-function showChat() {
+function updateScrollChrome() {
+  header.classList.toggle('scrolled', scrollY > 40);
   const sr = get('#showroom');
   const pastShowroom = sr ? scrollY > sr.offsetTop + sr.offsetHeight - innerHeight + 80 : true;
   chat.classList.toggle('show', pastShowroom);
 }
-addEventListener('scroll', showChat, {passive:true});
-showChat();
+addEventListener('scroll', updateScrollChrome, {passive:true});
+addEventListener('pageshow', updateScrollChrome, {passive:true});
+updateScrollChrome();
 requestAnimationFrame(() => document.body.classList.add('ui-ready'));
 chat.onclick = () => get('#guide').showModal();
 get('#quick').onsubmit = event => {
