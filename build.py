@@ -15,6 +15,10 @@ if (Path('assets')/'partners').is_dir():
  (out/'assets'/'partners').mkdir(parents=True,exist_ok=True)
  for f in (Path('assets')/'partners').iterdir():
   if f.suffix in ('.webp','.png'):shutil.copy2(f,out/'assets'/'partners')
+if (Path('assets')/'testimonials').is_dir():
+ (out/'assets'/'testimonials').mkdir(parents=True,exist_ok=True)
+ for f in (Path('assets')/'testimonials').iterdir():
+  if f.suffix in ('.webp','.png'):shutil.copy2(f,out/'assets'/'testimonials')
 for f in ['site.css','site.js']:shutil.copy2(f,out)
 names=['Home','About Swetal','Our founder','Awards & certifications','Client experience','Why Nagpur','Our team','Warehousing','Road transportation','Material handling','Private railway siding','Cold storage','Supply chain management','Infrastructure','Sustainability','Insights','Careers','Contact us','Third-party logistics','Steel stockyard','Carrying & forwarding']
 images='road road-4 founder-1__sharpen award material road-5 team-3 warehouse-bg road material railwaysiding cold management infrastructure solar-panel-1 DISPATCH supply2 gate truck-ai steel DISPATCH'.split()
@@ -143,6 +147,16 @@ partners=[
  ('shah-nanji-nagsi','Shah Nanji Nagsi'),
 ]
 partners_html='<section class="partners" aria-label="Our partners and clients"><div class="sec-head"><div><small>Trusted by industry leaders</small><h2>Our partners</h2></div><p>Long-standing warehousing, rail siding and road transport relationships across steel, infrastructure, paints, pharma and agri-business.</p></div><div class="partner-grid">'+''.join(f'<div class="partner-cell"><img loading="lazy" src="/assets/partners/{slug}.webp" alt="{esc(name)}"></div>' for slug,name in partners)+'</div></section>'
+def render_reviews(items,inline=False,more_link=False):
+ cards_html=''.join(
+  f'<figure class="review-card"><blockquote>“{esc(t["quote"])}”</blockquote><figcaption><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="46" height="46"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span><time>{esc(t["date"])}</time></div></figcaption></figure>'
+  for t in items
+ )
+ cls='reviews reviews-inline' if inline else 'reviews'
+ more=f'<div class="reviews-more"><a class="btn-ghost" href="/experience#reviews">Read all {len(data["testimonials"])} reviews {arrow_svg}</a></div>' if more_link else ''
+ return f'<section class="{cls}" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power, Indian Railways and logistics leaders who visited and audited our Nagpur park.</p></div><div class="review-grid">{cards_html}</div>{more}</section>'
+reviews_home=render_reviews(data['testimonials'][:6],more_link=True)
+reviews_all=render_reviews(data['testimonials'],inline=True)
 for i,(slug,title,desc) in enumerate(data['meta']):
  body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
  section=f'<p class="lead">{esc(desc)}</p>'
@@ -202,10 +216,10 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   section=f'''<div class="split"><div><small>Nagpur office</small><h2>Get in touch</h2><div class="contact-list">{contact}</div></div><form id="contact" action="{data['endpoint']}" method="post"><label>Name<input name="name" autocomplete="name" required></label><label>Work email<input type="email" name="email" required></label><label>Phone<input type="tel" name="phone" required pattern="[+0-9 ()\\-]{{7,22}}"></label><label>Company<input name="company"></label><label>Message<textarea name="message"></textarea></label><div class="form-actions"><button class="btn">Send enquiry {arrow_svg}</button><button type="button" class="btn-ghost" id="email">Open in email app {arrow_svg}</button></div><output role="status"></output></form></div><iframe loading="lazy" title="Swetal Logistics, Mahalgaon" src="https://www.google.com/maps?q=Swetal+Logistic+Mahalgaon+Nagpur&amp;output=embed"></iframe>'''
  else:
   section+=rows(details[i])
-  if i==4:section+='<div class="sec-head sub"><div><h2>Project history</h2></div></div>'+''.join('<article>'+esc(record)+'</article>' for record in data['track'])+partners_html.replace('class="partners"','class="partners partners-inline"')
+  if i==4:section+='<div class="sec-head sub"><div><h2>Project history</h2></div></div>'+''.join('<article>'+esc(record)+'</article>' for record in data['track'])+partners_html.replace('class="partners"','class="partners partners-inline"')+reviews_all
   for j,f in enumerate(films.get(i,[])):section+=f'<button class="btn film-btn" data-film="{f}">▶ Watch film {j+1 if len(films[i])>1 else ""}</button> '
   section+='<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
- extra_bottom=partners_html if i==0 else ''
+ extra_bottom=(partners_html+reviews_home) if i==0 else ''
  cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p>16 Km Stone, NH-53, Bhandara Road, Nagpur &nbsp;·&nbsp; <a href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
  preload='<link rel="preload" as="image" href="/assets/mukund-group-logo.png" fetchpriority="high"><link rel="preload" as="image" href="/assets/warehouse-hall.webp" fetchpriority="high">' if i==0 else ''
  write(paths[i],title,desc,body+'<section id="services">'+section+'</section>'+extra_bottom+cta,preload)
