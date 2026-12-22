@@ -215,7 +215,7 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (mode !== lastMode) {
       lastMode = mode;
       label.textContent = mode === 'ent' ? '01 / Entrance' : mode === 'cor' ? '02 / Corridor' : '03 / Gallery wall';
-      jump.innerHTML = mode === 'end' ? `Continue ${icoDown}` : `Fly to gallery ${icoDiag}`;
+      jump.innerHTML = mode === 'end' ? `All services ${icoDown}` : `View featured pages ${icoDiag}`;
     }
   }
 
