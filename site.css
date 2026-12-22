@@ -370,3 +370,18 @@ dialog::backdrop{background:#05112ad8}
   .sr-wall{position:relative;left:auto;top:auto;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;width:100%;margin:0 auto}
   .sr-frame:before,.sr-frame:after{display:none}
 }
+
+/* Keep scroll-driven geometry on compositor properties. */
+.sr-aisle.left{left:50%}
+.sr-aisle.right{right:50%}
+.sr-track i{width:100%;transform:scaleX(0);transform-origin:left}
+.sr-stage.light-motion :is(#sr-dust,.sr-beam){display:none}
+.sr-stage.light-motion .sr-hall img{filter:none}
+.sr-stage.light-motion :is(.sr-frame,.sr-aisle){box-shadow:none}
+.sr-stage.light-motion .sr-rail button{backdrop-filter:none;background:#08142ee8}
+@media(max-width:680px){
+  .sr-aisle.left{left:12px}
+  .sr-aisle.right{right:12px}
+  header.scrolled,header.menu-open{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .stack-card{position:relative;top:auto}
+}

@@ -119,15 +119,18 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const icoDiag = '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 4L12 12M12 5.5V12H5.5"/></svg>';
   let mouseX = 0, mouseY = 0, mx = 0, my = 0, lastMode = '', rafId = 0;
 
-  const progress = () => {
-    const rect = showroom.getBoundingClientRect();
-    const max = Math.max(1, showroom.offsetHeight - innerHeight);
-    return clamp(-rect.top / max);
-  };
-  const isVisible = () => {
-    const rect = showroom.getBoundingClientRect();
-    return rect.bottom > -80 && rect.top < innerHeight + 80;
-  };
+  const touch = matchMedia('(hover: none), (pointer: coarse), (max-width: 680px)');
+  let start, end, width, light;
+  function measure() {
+    start = showroom.getBoundingClientRect().top + scrollY;
+    end = start + Math.max(1, showroom.offsetHeight - stage.offsetHeight);
+    width = innerWidth;
+    light = touch.matches;
+    stage.classList.toggle('light-motion', light);
+  }
+  measure();
+  const progress = () => clamp((scrollY - start) / (end - start));
+  const isVisible = () => scrollY <= end + stage.offsetHeight + 80 && scrollY + innerHeight >= start - 80;
 
   // Snap immediately to restored scroll position on reload / bfcache so there is zero whip
   let targetP = progress();
@@ -138,9 +141,11 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const zEase = ease(p);
     const shiftX = -mx * 1.4;
     const shiftY = -my * 0.9;
-    hall.style.transform = `translate3d(${shiftX.toFixed(3)}%,${shiftY.toFixed(3)}%,0) scale(${(1.02 + zEase * 1.48).toFixed(4)})`;
-    beam.style.opacity = (0.35 + Math.sin(p * Math.PI) * 0.45).toFixed(3);
-    beam.style.transform = `translate3d(${((p - 0.5) * 8).toFixed(2)}%,${(-p * 4).toFixed(2)}%,0) scale(${(1 + p * 0.25).toFixed(4)})`;
+    hall.style.transform = `translate3d(${shiftX.toFixed(3)}%,${shiftY.toFixed(3)}%,0) scale(${(1.02 + zEase * (light ? 0.48 : 1.48)).toFixed(4)})`;
+    if (!light) {
+      beam.style.opacity = (0.35 + Math.sin(p * Math.PI) * 0.45).toFixed(3);
+      beam.style.transform = `translate3d(${((p - 0.5) * 8).toFixed(2)}%,${(-p * 4).toFixed(2)}%,0) scale(${(1 + p * 0.25).toFixed(4)})`;
+    }
     vig.style.opacity = (1 - clamp((p - 0.08) / 0.55) * 0.62).toFixed(3);
 
     const heroOut = clamp(p / 0.28);
@@ -152,17 +157,17 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // Distant gallery wall stays hidden at entrance and zooms up cleanly on scroll
     const wallScale = 0.16 + Math.pow(p, 1.55) * 0.84;
     const wallLift = (1 - zEase) * 4;
-    const tiltOn = innerWidth > 680 ? clamp((p - 0.55) / 0.45) : 0;
+    const tiltOn = !light ? clamp((p - 0.55) / 0.45) : 0;
     const wallRotY = -mx * 3.5 * tiltOn;
     const wallRotX = my * 2 * tiltOn;
-    const wallOp = innerWidth <= 680 ? clamp((p - 0.52) / 0.26) : clamp((p - 0.12) / 0.42);
+    const wallOp = width <= 680 ? clamp((p - 0.52) / 0.26) : clamp((p - 0.12) / 0.42);
     wall.style.transform = `translate3d(-50%,calc(-50% + ${wallLift.toFixed(2)}%),0) scale(${wallScale.toFixed(4)}) rotateY(${wallRotY.toFixed(2)}deg) rotateX(${wallRotX.toFixed(2)}deg)`;
     wall.style.opacity = wallOp.toFixed(3);
     wall.style.visibility = wallOp > 0.01 ? 'visible' : 'hidden';
     wall.classList.toggle('live', p > 0.72);
 
     // Side corridor panels stay strictly hidden at entrance and appear only once scrolled
-    const w = innerWidth;
+    const w = width;
     aisles.forEach(el => {
       if (p < 0.08) {
         el.style.opacity = '0';
@@ -182,17 +187,11 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         op = vis;
         const liftY = (0.5 - clamp((p - 0.14) / 0.48)) * 34;
         const sc = 0.94 + ease(clamp((p - 0.14) / 0.24)) * 0.06;
-        el.style.top = '50%';
-        el.style.left = isLeft ? '12px' : 'auto';
-        el.style.right = isLeft ? 'auto' : '12px';
         el.style.transform = `translate3d(0,calc(-50% + ${liftY.toFixed(1)}px),0) scale(${sc.toFixed(3)})`;
       } else if (w <= 960) {
         const local = (p - (z0 - 0.14)) / 0.52;
         vis = clamp(local * 2.4) * clamp((1.08 - local) * 2.2);
         op = vis * 0.94;
-        el.style.top = '50%';
-        el.style.left = isLeft ? '50%' : 'auto';
-        el.style.right = isLeft ? 'auto' : '50%';
         const xPct = dir * (14 + local * 38);
         const zPx = -420 + local * 780;
         const rot = -dir * (42 - local * 14);
@@ -201,9 +200,6 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const local = (p - (z0 - 0.14)) / 0.52;
         vis = clamp(local * 2.4) * clamp((1.08 - local) * 2.2);
         op = vis * 0.94;
-        el.style.top = '50%';
-        el.style.left = isLeft ? '50%' : 'auto';
-        el.style.right = isLeft ? 'auto' : '50%';
         const xPct = dir * (22 + local * 38);
         const zPx = -520 + local * 940;
         const rot = -dir * (48 - local * 16);
@@ -214,7 +210,7 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       el.classList.toggle('live', vis > 0.35);
     });
 
-    bar.style.width = (p * 100).toFixed(1) + '%';
+    bar.style.transform = `scaleX(${p.toFixed(4)})`;
     const mode = p < 0.28 ? 'ent' : p < 0.78 ? 'cor' : p > 0.85 ? 'end' : 'wal';
     if (mode !== lastMode) {
       lastMode = mode;
@@ -229,13 +225,13 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const dp = targetP - p;
     const dx = mouseX - mx;
     const dy = mouseY - my;
-    p += dp * 0.16;
+    p = light ? targetP : p + dp * 0.16;
     mx += dx * 0.1;
     my += dy * 0.1;
     if (Math.abs(dp) < 0.0004) p = targetP;
     if (Math.abs(dx) < 0.001) mx = mouseX;
     if (Math.abs(dy) < 0.001) my = mouseY;
-    apply();
+    if (dp || dx || dy) apply();
     if (p !== targetP || mx !== mouseX || my !== mouseY) kick();
   }
   function kick() {
@@ -244,16 +240,16 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
   apply();
   function jumpToGallery() {
-    const end = showroom.offsetTop + Math.max(0, showroom.offsetHeight - innerHeight);
     scrollTo({top: end, behavior: 'smooth'});
   }
   get('#sr-enter').onclick = jumpToGallery;
   jump.onclick = () => p > 0.85 ? get('#services').scrollIntoView({behavior:'smooth'}) : jumpToGallery();
 
   addEventListener('scroll', kick, {passive:true});
-  addEventListener('resize', () => { p = targetP = progress(); apply(); }, {passive:true});
-  addEventListener('pageshow', () => { p = targetP = progress(); apply(); }, {passive:true});
+  addEventListener('resize', () => { measure(); p = targetP = progress(); if (light) mouseX = mouseY = mx = my = 0; apply(); }, {passive:true});
+  addEventListener('pageshow', () => { measure(); p = targetP = progress(); if (light) mouseX = mouseY = mx = my = 0; apply(); }, {passive:true});
   addEventListener('pointermove', e => {
+    if (light || e.pointerType !== 'mouse') return;
     mouseX = (e.clientX / innerWidth - 0.5) * 2;
     mouseY = (e.clientY / innerHeight - 0.5) * 2;
     if (isVisible()) kick();
@@ -261,7 +257,7 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
   // Subtle dust motes drifting across the warehouse sunbeam (paused when offscreen/hidden)
   const canvas = get('#sr-dust');
-  if (canvas) {
+  if (canvas && !light) {
     const ctx = canvas.getContext('2d');
     const resize = () => {
       canvas.width = stage.clientWidth * Math.min(devicePixelRatio, 1.5);
@@ -277,7 +273,7 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let dustRaf = 0;
     function dust() {
       dustRaf = 0;
-      if (document.hidden || !isVisible()) return;
+      if (light || document.hidden || !isVisible()) return;
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       motes.forEach(m => {
@@ -294,7 +290,7 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       });
       dustRaf = requestAnimationFrame(dust);
     }
-    const startDust = () => { if (!dustRaf && !document.hidden && isVisible()) dustRaf = requestAnimationFrame(dust); };
+    const startDust = () => { if (!light && !dustRaf && !document.hidden && isVisible()) dustRaf = requestAnimationFrame(dust); };
     startDust();
     addEventListener('scroll', startDust, {passive:true});
     document.addEventListener('visibilitychange', startDust);
