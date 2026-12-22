@@ -292,9 +292,11 @@ dialog::backdrop{background:#05112ad8}
   .sr-hero .actions{gap:12px}
   .sr-rail{gap:10px;font-size:10px;bottom:max(20px,env(safe-area-inset-bottom))}
   .sr-rail a{display:none}
-  .ledger,.grid,.split,footer{grid-template-columns:minmax(0,1fr)}
-  footer>div:first-child{flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:24px}
+  .ledger,.grid,.split{grid-template-columns:minmax(0,1fr)}
+  footer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 20px}
+  footer>div:first-child{grid-column:1 / -1;flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:24px}
   footer>div:first-child p{margin-right:0}
+  footer>div:last-child{grid-column:1 / -1;padding-top:24px;border-top:1px solid #ffffff16}
   .partner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);border-right:0;border-bottom:0;box-shadow:none}
   .partner-cell{flex:none;height:92px;padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:none}
   .partner-grid .partner-cell:nth-child(13){box-shadow:none}
