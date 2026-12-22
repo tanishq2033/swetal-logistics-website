@@ -122,31 +122,35 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const tiltOn = innerWidth > 680 ? clamp((p - 0.55) / 0.45) : 0;
     const wallRotY = -mx * 3.5 * tiltOn;
     const wallRotX = my * 2 * tiltOn;
-    const wallOp = clamp((p - 0.12) / 0.42);
+    const wallOp = innerWidth <= 680 ? clamp((p - 0.50) / 0.28) : clamp((p - 0.12) / 0.42);
     wall.style.transform = `translate3d(-50%,calc(-50% + ${wallLift.toFixed(2)}%),0) scale(${wallScale.toFixed(4)}) rotateY(${wallRotY.toFixed(2)}deg) rotateX(${wallRotX.toFixed(2)}deg)`;
     wall.style.opacity = wallOp.toFixed(3);
     wall.style.visibility = wallOp > 0.01 ? 'visible' : 'hidden';
     wall.classList.toggle('live', p > 0.72);
 
-    // Side corridor panels glide past left & right in 3D perspective on all screen sizes
+    // Side corridor panels (Road transportation & Private railway siding)
     const w = innerWidth;
     aisles.forEach(el => {
       const z0 = Number(el.dataset.z);
-      const local = (p - (z0 - 0.28)) / 0.52;
-      const vis = clamp(local * 2.2) * clamp((1.15 - local) * 2.1);
-      const op = vis * 0.94;
       const isLeft = el.classList.contains('left');
       const dir = isLeft ? -1 : 1;
+      let vis, op;
       if (w <= 680) {
-        // Stagger left (upper) and right (lower) so both fit crisply on narrow phone screens
-        el.style.top = isLeft ? '31%' : '62%';
+        // Clean flat side-by-side fade/lift on phone (no sideways clip or ghosting)
+        const fadeIn = clamp((p - 0.14) / 0.14);
+        const fadeOut = clamp((0.62 - p) / 0.14);
+        vis = fadeIn * fadeOut;
+        op = vis;
+        const liftY = (0.5 - clamp((p - 0.14) / 0.48)) * 34;
+        const sc = 0.94 + ease(clamp((p - 0.14) / 0.24)) * 0.06;
+        el.style.top = '50%';
         el.style.left = isLeft ? '12px' : 'auto';
         el.style.right = isLeft ? 'auto' : '12px';
-        const xPx = dir * (local - 0.35) * 44;
-        const zPx = -260 + local * 420;
-        const rot = -dir * (26 - local * 18);
-        el.style.transform = `translate3d(${xPx.toFixed(1)}px,-50%,${zPx.toFixed(0)}px) rotateY(${rot.toFixed(1)}deg)`;
+        el.style.transform = `translate3d(0,calc(-50% + ${liftY.toFixed(1)}px),0) scale(${sc.toFixed(3)})`;
       } else if (w <= 960) {
+        const local = (p - (z0 - 0.28)) / 0.52;
+        vis = clamp(local * 2.2) * clamp((1.15 - local) * 2.1);
+        op = vis * 0.94;
         el.style.top = '50%';
         el.style.left = isLeft ? '50%' : 'auto';
         el.style.right = isLeft ? 'auto' : '50%';
@@ -155,6 +159,9 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const rot = -dir * (42 - local * 14);
         el.style.transform = `translate3d(${isLeft ? `calc(-100% + ${xPct.toFixed(2)}vw)` : `calc(100% + ${xPct.toFixed(2)}vw)`},-48%,${zPx.toFixed(0)}px) rotateY(${rot.toFixed(1)}deg)`;
       } else {
+        const local = (p - (z0 - 0.28)) / 0.52;
+        vis = clamp(local * 2.2) * clamp((1.15 - local) * 2.1);
+        op = vis * 0.94;
         el.style.top = '50%';
         el.style.left = isLeft ? '50%' : 'auto';
         el.style.right = isLeft ? 'auto' : '50%';
