@@ -13,6 +13,24 @@ document.addEventListener('keydown', event => {
     document.querySelectorAll('details').forEach(item => item.open = false);
   }
 });
+function chooseExploreTopics() {
+  document.querySelectorAll('[data-random-topics]').forEach(grid => {
+    const topics = [...grid.children];
+    const candidates = [...topics];
+    const selected = new Set();
+    const count = Math.min(3, candidates.length);
+    for (let i = 0; i < count; i++) {
+      const index = i + Math.floor(Math.random() * (candidates.length - i));
+      [candidates[i], candidates[index]] = [candidates[index], candidates[i]];
+      selected.add(candidates[i]);
+    }
+    topics.forEach(topic => { topic.hidden = !selected.has(topic); });
+  });
+}
+chooseExploreTopics();
+addEventListener('pageshow', event => {
+  if (event.persisted) chooseExploreTopics();
+});
 const brandIntro = get('.brand-intro');
 if (brandIntro) {
   if (scrollY >= 40 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
