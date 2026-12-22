@@ -155,11 +155,11 @@ def render_reviews(items,inline=False,more_link=False):
   )
   return f'<section class="reviews reviews-inline" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power, Indian Railways and logistics leaders who visited our Nagpur park.</p></div><div class="review-list">{rows_html}</div></section>'
  cards_html=''.join(
-  f'<article class="stack-card" style="--i:{idx}"><div class="stack-copy"><div class="stack-top"><span>{idx+1:02d} · {esc(t["meta"].split(" · ")[-1])}</span><time>{esc(t["date"])}</time></div><blockquote>“{esc(t["quote"])}”</blockquote></div><div class="stack-person"><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="110" height="110"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span></div></div></article>'
+  f'<article class="stack-card"><div class="stack-copy"><div class="stack-top"><span>{idx+1:02d} · {esc(t["meta"].split(" · ")[-1])}</span><time>{esc(t["date"])}</time></div><blockquote>“{esc(t["quote"])}”</blockquote></div><div class="stack-person"><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="110" height="110"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span></div></div></article>'
   for idx,t in enumerate(items)
  )
  more=f'<div class="stack-more"><a class="btn-ghost" href="/experience#reviews">Read all {len(data["testimonials"])} reviews {arrow_svg}</a></div>' if more_link else ''
- return f'<section class="reviews stack-section" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Scroll through notes from Tata Steel, Jindal Steel &amp; Power and Indian Railways leaders who visited our Nagpur park.</p></div><div class="stack-wrap">{cards_html}</div>{more}</section>'
+ return f'<section class="reviews stack-section" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power and Indian Railways leaders who visited our Nagpur park.</p></div><div class="stack-wrap">{cards_html}</div>{more}</section>'
 reviews_home=render_reviews(data['testimonials'][:6],more_link=True)
 reviews_all=render_reviews(data['testimonials'],inline=True)
 for i,(slug,title,desc) in enumerate(data['meta']):
