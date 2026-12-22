@@ -227,18 +227,18 @@ iframe,video{width:100%;border:none;aspect-ratio:16/9;max-height:75vh;display:bl
 /* Client Reviews: Clean Normal Cards (Home) + Editorial List (/experience) */
 .reviews{position:relative;z-index:1;overflow-x:clip}
 .stack-section{background:var(--surface);color:var(--navy);border-top:1px solid var(--line);padding-block:clamp(56px,6vw,96px)}
-.stack-wrap{display:flex;flex-direction:column;gap:20px;max-width:1120px;margin:0 auto}
-.stack-card{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,.85fr);background:#fff;border:1px solid #cbd4e1;border-top:2px solid var(--navy);border-radius:8px;overflow:hidden;box-shadow:0 4px 18px #08142e0c;min-height:220px;padding:0;margin:0}
-.stack-copy{padding:clamp(26px,3.2vw,42px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-width:0}
-.stack-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 11px/1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:#4e5f7c}
+.stack-wrap{display:flex;flex-direction:column;gap:22px;max-width:1080px;margin:0 auto}
+.stack-card{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,.75fr);background:#fff;border:1px solid #cbd4e1;border-top:2px solid var(--navy);border-radius:6px;overflow:hidden;box-shadow:0 4px 18px #08142e0a;min-height:0;padding:0;margin:0}
+.stack-copy{padding:clamp(26px,3vw,36px) clamp(26px,3.4vw,42px);display:flex;flex-direction:column;justify-content:center;gap:18px;min-width:0}
+.stack-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid #e7ecf3;font:600 11px/1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:#4e5f7c}
 .stack-top span{color:var(--red)}
-.stack-top time{color:#4e5f7c;white-space:nowrap}
-.stack-copy blockquote{margin:0;font:500 clamp(16.5px,1.45vw,21px)/1.52 var(--font-display);letter-spacing:-.015em;color:#111d36;overflow-wrap:break-word}
-.stack-person{background:var(--navy);color:#fff;padding:clamp(24px,2.8vw,34px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:16px;border-left:1px solid #08142e20;min-width:0}
-.stack-person img{width:84px;height:84px;border-radius:6px;object-fit:cover;object-position:center top;border:2px solid #ffffff2b;background:#101f3d;display:block}
-.stack-person>div{display:grid;gap:4px;min-width:0}
-.stack-person strong{font:600 14px/1.25 var(--font-display);letter-spacing:.02em;color:#fff}
-.stack-person span{font-size:12.5px;line-height:1.45;color:#bcc8dc}
+.stack-top time{color:#64748f;white-space:nowrap}
+.stack-copy blockquote{margin:0;font:400 clamp(15.5px,1.22vw,17.5px)/1.68 var(--font-body);letter-spacing:-.005em;color:#1d2b44;max-width:62ch;overflow-wrap:break-word;text-wrap:pretty}
+.stack-person{background:var(--navy);color:#fff;padding:clamp(26px,3vw,36px) clamp(22px,2.4vw,30px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;border-left:1px solid #08142e20;min-width:0}
+.stack-person img{width:88px;height:88px;border-radius:50%;object-fit:cover;object-position:center top;border:2px solid #ffffff30;background:#101f3d;display:block}
+.stack-person>div{display:grid;gap:5px;min-width:0;max-width:240px}
+.stack-person strong{font:600 13.5px/1.3 var(--font-display);letter-spacing:.03em;color:#fff;text-wrap:balance}
+.stack-person span{font-size:12px;line-height:1.45;color:#c0cce0;text-wrap:balance}
 .stack-more{display:flex;justify-content:center;margin-top:32px}
 .reviews-inline{background:transparent;border-top:0;padding:56px 0 0;overflow:hidden}
 .review-list{border-top:1px solid var(--line)}
@@ -307,7 +307,8 @@ dialog::backdrop{background:#05112ad8}
 @media(max-width:760px){
   .sec-head,.cta-band{flex-direction:column;align-items:flex-start;gap:18px}
   .stack-card{grid-template-columns:minmax(0,1fr);min-height:0}
-  .stack-person{flex-direction:row;align-items:center;border-left:0;border-top:1px solid #08142e20;padding:18px 20px;gap:14px}
+  .stack-person{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;border-left:0;border-top:1px solid #08142e20;padding:18px 20px;gap:14px}
+  .stack-person>div{max-width:none}
   .stack-person img{width:54px;height:54px;flex:0 0 54px}
   .facts{grid-template-columns:minmax(0,1fr);padding-block:8px}
   .facts>div{padding:22px 0;border-left:0;border-top:1px solid #ffffff16}
