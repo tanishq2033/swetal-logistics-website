@@ -35,8 +35,41 @@ function chooseExploreTopics() {
 }
 chooseExploreTopics();
 addEventListener('pageshow', event => {
+  document.body.classList.remove('page-leave');
+  document.documentElement.classList.remove('navigating');
   if (event.persisted) chooseExploreTopics();
 });
+// Smooth cross-page navigation transitions (respects reduced motion & new-tab clicks)
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduceMotion && !CSS.supports('view-transition-name', 'root')) {
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href]');
+    if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    if (link.hasAttribute('download')) return;
+    const raw = link.getAttribute('href') || '';
+    if (raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    e.preventDefault();
+    document.documentElement.classList.add('navigating');
+    document.body.classList.add('page-leave');
+    setTimeout(() => { location.href = url.href; }, 170);
+  });
+} else if (!reduceMotion) {
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href]');
+    if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    const raw = link.getAttribute('href') || '';
+    if (raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin === location.origin && !(url.pathname === location.pathname && url.search === location.search && url.hash)) {
+      document.documentElement.classList.add('navigating');
+    }
+  });
+}
 const brandIntro = get('.brand-intro');
 if (brandIntro) {
   if (scrollY >= 40 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -128,9 +161,15 @@ if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     wall.style.visibility = wallOp > 0.01 ? 'visible' : 'hidden';
     wall.classList.toggle('live', p > 0.72);
 
-    // Side corridor panels (Road transportation & Private railway siding)
+    // Side corridor panels stay strictly hidden at entrance and appear only once scrolled
     const w = innerWidth;
     aisles.forEach(el => {
+      if (p < 0.08) {
+        el.style.opacity = '0';
+        el.style.visibility = 'hidden';
+        el.classList.remove('live');
+        return;
+      }
       const z0 = Number(el.dataset.z);
       const isLeft = el.classList.contains('left');
       const dir = isLeft ? -1 : 1;
