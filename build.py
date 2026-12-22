@@ -154,18 +154,14 @@ def render_reviews(items,inline=False,more_link=False):
    for t in items
   )
   return f'<section class="reviews reviews-inline" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power, Indian Railways and logistics leaders who visited our Nagpur park.</p></div><div class="review-list">{rows_html}</div></section>'
- total=len(items)
- roster=''.join(
-  f'<button type="button" class="rev-tab{" active" if idx==0 else ""}" data-rev-idx="{idx}"><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="" width="38" height="38"><span><strong>{esc(t["name"])}</strong><em>{esc(t["meta"].split(" · ")[-1])}</em></span></button>'
+ tones=['#dce7f5','#e9e3d8','#dce7de','#e3e4ee','#efe0de','#e9e6d5']
+ cards_html=''.join(
+  f'<article class="stack-card" style="--i:{idx};--tone:{tones[idx%len(tones)]}"><div class="stack-copy"><div class="stack-top"><span>{idx+1:02d} · {esc(t["meta"].split(" · ")[-1])}</span><time>{esc(t["date"])}</time></div><blockquote>“{esc(t["quote"])}”</blockquote></div><div class="stack-person"><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="110" height="110"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span></div></div></article>'
   for idx,t in enumerate(items)
  )
- slides=''.join(
-  f'<figure class="rev-slide{" active" if idx==0 else ""}"><div class="rev-top"><span class="rev-org">{esc(t["meta"].split(" · ")[-1])}</span><time>{esc(t["date"])}</time></div><blockquote>“{esc(t["quote"])}”</blockquote><figcaption><img loading="{"eager" if idx==0 else "lazy"}" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="56" height="56"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span></div></figcaption></figure>'
-  for idx,t in enumerate(items)
- )
- more=f'<a class="rev-all" href="/experience#reviews">View all {total} {arrow_svg}</a>' if more_link else ''
- return f'<section class="reviews rev-showcase" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div>{more}</div><div class="rev-layout"><div class="rev-roster" aria-label="Select a client review">{roster}</div><div class="rev-panel"><div class="rev-stage">{slides}</div><div class="rev-controls"><div class="rev-btns"><button type="button" data-rev-prev aria-label="Previous review">←</button><button type="button" data-rev-next aria-label="Next review">→</button></div><div class="rev-progress" aria-hidden="true"><i data-rev-bar></i></div><span data-rev-count>01 / {total:02d}</span><button type="button" class="rev-pause" data-rev-toggle aria-label="Pause auto scroll">Ⅱ</button></div></div></div></section>'
-reviews_home=render_reviews(data['testimonials'],more_link=True)
+ more=f'<div class="stack-more"><a class="btn-ghost" href="/experience#reviews">Read all {len(data["testimonials"])} reviews {arrow_svg}</a></div>' if more_link else ''
+ return f'<section class="reviews stack-section" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Scroll through notes from Tata Steel, Jindal Steel &amp; Power and Indian Railways leaders who visited our Nagpur park.</p></div><div class="stack-wrap">{cards_html}</div>{more}</section>'
+reviews_home=render_reviews(data['testimonials'][:6],more_link=True)
 reviews_all=render_reviews(data['testimonials'],inline=True)
 for i,(slug,title,desc) in enumerate(data['meta']):
  body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
