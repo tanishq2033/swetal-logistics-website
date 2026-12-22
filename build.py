@@ -62,7 +62,7 @@ def cards(ids,indexed=False,random_topics=False):
   meta=f'<div class="card-meta"><span>{idx:02d}</span><em>{tag}</em></div>' if indexed else ''
   desc=f'<p>{esc(blurb)}</p>' if blurb else ''
   hidden=' hidden' if random_topics and idx>3 else ''
-  items.append(f'<a class="card"{hidden} href="{paths[i]}"><div class="card-img"><img loading="lazy" src="/assets/{images[i]}.webp" alt="{esc(names[i])}"></div><div class="card-body">{meta}<h3>{esc(names[i])} {arrow_svg}</h3>{desc}</div></a>')
+  items.append(f'<a class="card"{hidden} href="{paths[i]}"><div class="card-img"><img loading="lazy" src="/assets/{images[i]}.webp" alt=""></div><div class="card-body">{meta}<h3>{esc(names[i])}</h3>{desc}<span class="card-cta">{"View service" if i in services else "Learn more"} {arrow_svg}</span></div></a>')
  cls='ledger' if indexed else 'grid'
  attr=' data-random-topics' if random_topics else ''
  return f'<div class="{cls}"{attr}>'+''.join(items)+'</div>'
@@ -157,7 +157,7 @@ def render_reviews(items,inline=False,more_link=False):
   )
   return f'<section class="reviews reviews-inline" id="reviews" aria-label="Client reviews"><div class="sec-head"><div><small>Client feedback</small><h2>What our clients say</h2></div><p>Notes from Tata Steel, Jindal Steel &amp; Power, Indian Railways and logistics leaders who visited our Nagpur park.</p></div><div class="review-list">{rows_html}</div></section>'
  cards_html=''.join(
-  f'<article class="stack-card"><div class="stack-copy"><div class="stack-top"><span>{idx+1:02d} · {esc(t["meta"].split(" · ")[-1])}</span><time>{esc(t["date"])}</time></div><blockquote>“{esc(t["quote"])}”</blockquote></div><div class="stack-person"><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="110" height="110"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span></div></div></article>'
+  f'<article class="stack-card" style="--i:{idx}"><div class="stack-copy"><div class="stack-top"><span>{idx+1:02d} · {esc(t["meta"].split(" · ")[-1])}</span><time>{esc(t["date"])}</time></div><blockquote>“{esc(t["quote"])}”</blockquote></div><div class="stack-person"><img loading="lazy" src="/assets/testimonials/{esc(t["image"])}" alt="{esc(t["name"])}" width="110" height="110"><div><strong>{esc(t["name"])}</strong><span>{esc(t["meta"])}</span></div></div></article>'
   for idx,t in enumerate(items)
  )
  more=f'<div class="stack-more"><a class="btn-ghost" href="/experience#reviews">Read all {len(data["testimonials"])} reviews {arrow_svg}</a></div>' if more_link else ''
@@ -168,10 +168,10 @@ for i,(slug,title,desc) in enumerate(data['meta']):
  body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
  section=f'<p class="lead">{esc(desc)}</p>'
  if i==0:
-  aisle=''.join(f'<a class="sr-aisle {side}" data-z="{z}" href="{href}"><img src="/assets/{img}.webp" alt="{alt}" decoding="async"><span>{label} {arrow_svg}</span></a>' for side,z,href,img,alt,label in [
+  aisle=''.join(f'<a class="sr-aisle {side}" data-z="{z}" href="{href}"><img src="/assets/{img}.webp" alt="" decoding="async"><span>{label}</span><span class="sr-link-cta">View details {arrow_svg}</span></a>' for side,z,href,img,alt,label in [
    ('left',0.24,'/transportation','road','Road transportation fleet','Road transportation'),
    ('right',0.24,'/private-railway','railwaysiding','Private railway siding in Nagpur','Private railway siding')])
-  gallery=''.join(f'<a class="sr-frame {cls}" href="{href}"><img src="/assets/{img}.webp" alt="{alt}" decoding="async"><span>{label} {arrow_svg}</span></a>' for cls,href,img,alt,label in [
+  gallery=''.join(f'<a class="sr-frame {cls}" href="{href}"><img src="/assets/{img}.webp" alt="" decoding="async"><span>{label}</span><span class="sr-link-cta">View details {arrow_svg}</span></a>' for cls,href,img,alt,label in [
    ('founder-frame','/founder','founder-1__sharpen','Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics','Our founder'),
    ('','/warehouse','warehouse-bg','Open and covered warehousing in Nagpur','Warehousing'),
    ('center','/steel-stockyard-nagpur','steel','Steel stockyard and overhead EOT cranes','Steel stockyard'),
@@ -189,13 +189,13 @@ for i,(slug,title,desc) in enumerate(data['meta']):
     <small>Nagpur · India</small>
     <h1>Moving India<br>from its <em>centre.</em></h1>
     <p>Step inside our warehouse. Warehousing, road transport and private rail access at one logistics park in Nagpur.</p>
-    <div class="actions"><button type="button" class="btn" id="sr-enter">Enter showroom {diag_svg}</button><button type="button" data-film="Swetal"><b>▶</b> Watch film</button></div>
+    <div class="actions"><a class="btn" href="#services">Browse all services {down_svg}</a><button type="button" id="sr-enter">Explore showroom {diag_svg}</button><button type="button" data-film="Swetal"><b>▶</b> Watch film</button></div>
    </div>
    <div class="sr-rail">
     <span id="sr-label">01 / Entrance</span>
     <div class="sr-track" aria-hidden="true"><i id="sr-bar"></i></div>
     <a href="#services">Explore services {down_svg}</a>
-    <button type="button" id="sr-jump">Fly to gallery {diag_svg}</button>
+    <button type="button" id="sr-jump">View featured pages {diag_svg}</button>
    </div>
   </div>
  </section>
