@@ -51,7 +51,7 @@ logo='<a class="logo" href="/home"><img src="/assets/logo.png" alt="Swetal Logis
 header=f'''<header>{logo}<nav>{link(0)}{group('Company',company)}{group('Services',services)}{link(13)}{link(15)}{link(16)}</nav><a class="btn" href="/contacts">Contact us {arrow_svg}</a><button id="menu" aria-label="Toggle menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button></header>'''
 address='16 Km Stone, NH-53, Bhandara Road, Mahalgaon, Nagpur 441202, Maharashtra'
 contact=f'''<a href="https://www.google.com/maps/search/?api=1&amp;query=Swetal+Logistic+Mahalgaon+Nagpur">{address}</a><a href="tel:+919822202660">+91 98222 02660</a><a href="tel:+919822239884">+91 98222 39884</a><a href="mailto:swetal.logistics@gmail.com">swetal.logistics@gmail.com</a>'''
-footer=f'''<footer><div>{logo}<p>A Mukund Group company</p><a class="ext" href="https://www.linkedin.com/showcase/swetal-logistics/">LinkedIn {arrow_svg}</a><a class="ext" href="https://mukundainfraventures.in/">Real estate {arrow_svg}</a></div><div><b>Company</b>{''.join(map(link,company+[15,16]))}</div><div><b>Services</b>{''.join(map(link,services+[13]))}</div><div><b>Contact</b>{contact}<a class="ext" href="/contacts">Send an enquiry {arrow_svg}</a></div></footer>
+footer=f'''<footer><div>{logo}<p>A Mukund Group company delivering warehousing, private rail siding and road transport from Nagpur.</p><a class="ext" href="https://www.linkedin.com/showcase/swetal-logistics/">LinkedIn {arrow_svg}</a><a class="ext" href="https://mukundainfraventures.in/">Real estate {arrow_svg}</a></div><div><b>Company</b>{''.join(map(link,company+[15,16]))}</div><div><b>Services</b>{''.join(map(link,services+[13]))}</div><div><b>Contact</b>{contact}<a class="ext" href="/contacts">Send an enquiry {arrow_svg}</a></div><div class="footer-bottom"><span>© 2026 Swetal Logistics · A Mukund Group Company</span><span>ISO 9001 · ISO 14001 · ISO 45001 Certified</span></div></footer>
 <button id="chat" aria-label="Enquire on WhatsApp">Chat with us {arrow_svg}</button>
 <dialog id="guide"><button class="close" aria-label="Close">×</button><h2>How can we help?</h2><form id="quick"><label>Service<select name="service">{''.join('<option>'+names[i]+'</option>' for i in services)}</select></label><label>Your requirement<textarea required name="note" placeholder="Cargo, volume and destination"></textarea></label><button class="btn">Continue to WhatsApp {arrow_svg}</button></form></dialog>
 <dialog id="player"><button class="close" aria-label="Close film">×</button><div></div></dialog>'''
@@ -62,7 +62,7 @@ def cards(ids,indexed=False,random_topics=False):
   meta=f'<div class="card-meta"><span>{idx:02d}</span><em>{tag}</em></div>' if indexed else ''
   desc=f'<p>{esc(blurb)}</p>' if blurb else ''
   hidden=' hidden' if random_topics and idx>3 else ''
-  items.append(f'<a class="card"{hidden} href="{paths[i]}"><div class="card-img"><img loading="lazy" src="/assets/{images[i]}.webp" alt=""></div><div class="card-body">{meta}<h3>{esc(names[i])}</h3>{desc}<span class="card-cta">{"View service" if i in services else "Learn more"} {arrow_svg}</span></div></a>')
+  items.append(f'<a class="card"{hidden} href="{paths[i]}"><div class="card-img"><img loading="lazy" src="/assets/{images[i]}.webp" alt="{esc(names[i])}"></div><div class="card-body">{meta}<h3>{esc(names[i])} {arrow_svg}</h3>{desc}</div></a>')
  cls='ledger' if indexed else 'grid'
  attr=' data-random-topics' if random_topics else ''
  return f'<div class="{cls}"{attr}>'+''.join(items)+'</div>'
@@ -76,7 +76,7 @@ def write(path,title,desc,body,preload=''):
  fonts=f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" href="{font_url}" as="style" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="{font_url}" rel="stylesheet"></noscript>'
  intro='<div class="brand-intro" aria-hidden="true"><div class="bi-inner"><img src="/assets/mukund-group-logo.png" alt="" decoding="sync" fetchpriority="high"><span class="bi-line"></span></div></div>' if path=='/home' else ''
  canonical=canonical_url(path)
- image_url=site_url+'/assets/warehouse-hall.webp'
+ image_url=site_url+'/assets/infrastructure.webp'
  organization={
   '@context':'https://schema.org',
   '@type':'Organization',
@@ -186,11 +186,11 @@ for i,(slug,title,desc) in enumerate(data['meta']):
    <button type="button" id="pause" aria-label="Pause slideshow">Ⅱ</button>
   </div>
  </section>
-  <div class="facts"><div><strong>1.5 million</strong><small>sq ft of warehousing</small></div><div><strong>30+ years</strong><small>in logistics</small></div><div><strong>5,000</strong><small>steel rakes handled</small></div></div>
-  <section class="founder"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904" loading="lazy"></div><div><small>Our founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>The founder of Mukund Group built a family enterprise in Nagpur. The next generation continues his work across transport, warehousing and industrial infrastructure.</p><a class="btn" href="/founder">Read his story {arrow_svg}</a></div></section>'''
+  <div class="facts"><div><strong>1.5M sq ft</strong><small>Warehousing park</small></div><div><strong>30+ years</strong><small>Operating since 1994</small></div><div><strong>5,000+</strong><small>Steel rakes handled</small></div><div><strong>700+</strong><small>Owned &amp; attached fleet</small></div></div>
+  <section class="founder"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904" loading="lazy"></div><div><small>Our founder · Mukund Group</small><h2>Late Shri Mukund Bhai Ved</h2><p>The founder of Mukund Group built a family enterprise in Nagpur rooted in iron and steel trading, reliability and community service. Today the next generation carries that legacy forward across warehousing, private rail handling and road transport.</p><a class="btn" href="/founder">Read his story {arrow_svg}</a></div></section>'''
   section='<div class="sec-head"><div><small>Our capabilities</small><h2>Logistics services</h2></div><p>Storage, private rail siding and fleet dispatch run from one integrated park on Bhandara Road, Nagpur.</p></div>'+cards(services,indexed=True)+'<div class="sec-head sub"><div><small>Inside Swetal</small><h2>Group &amp; location</h2></div></div>'+cards([1,13,5])
  elif i==2:
-  body=hero(names[i],'warehouse-hall','Swetal Logistics')
+  body=hero(names[i],'infrastructure','Swetal Logistics')
   section=f'<div class="founder founder-inline"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div><div><small>Founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>{esc(desc)}</p></div></div>'+rows(details[i])+'<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
  elif i==15:
   section+='<div class="grid">'
