@@ -25,6 +25,10 @@ if (Path('assets')/'gallery').is_dir():
  (out/'assets'/'gallery').mkdir(parents=True,exist_ok=True)
  for f in (Path('assets')/'gallery').iterdir():
   if f.suffix in ('.webp','.png'):shutil.copy2(f,out/'assets'/'gallery')
+if (Path('assets')/'posters').is_dir():
+ (out/'assets'/'posters').mkdir(parents=True,exist_ok=True)
+ for f in (Path('assets')/'posters').iterdir():
+  if f.suffix in ('.webp','.png'):shutil.copy2(f,out/'assets'/'posters')
 for f in ['site.css','site.js']:shutil.copy2(f,out)
 names=['Home','About Swetal','Our founder','Awards & certifications','Client experience','Why Nagpur','Our team','Warehousing','Road transportation','Material handling','Private railway siding','Cold storage','Supply chain management','Infrastructure','Sustainability','Insights','Careers','Contact us','Third-party logistics','Steel stockyard','Carrying & forwarding']
 images='road road-4 founder-1__sharpen award material road-5 team-3 warehouse-bg road material railwaysiding cold management infrastructure solar-panel-1 DISPATCH supply2 gate truck-ai steel DISPATCH'.split()
@@ -102,7 +106,7 @@ def write(path,title,desc,body,preload=''):
  structured_data=f'<script type="application/ld+json">{json.dumps(organization,ensure_ascii=False)}</script>' if path=='/home' else ''
  html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Swetal Logistics"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canonical)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:alt" content="Swetal Logistics warehouse in Nagpur"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{esc(image_url)}"><link rel="icon" href="/assets/logo.png">{structured_data}{preload}{fonts}<link rel="stylesheet" href="/site.css?v={css_ver}"><script defer src="/site.js?v={js_ver}"></script></head><body data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
  if base_path:
-  html=re.sub(r'((?:href|src)=")/',lambda match:match.group(1)+base_path+'/',html)
+  html=re.sub(r'((?:href|src|poster)=")/',lambda match:match.group(1)+base_path+'/',html)
  file=out/path.strip('/')/'index.html'
  file.parent.mkdir(parents=True,exist_ok=True)
  file.write_text(html)
@@ -232,7 +236,7 @@ def render_videos(i):
  items=films.get(i,[])
  if not items:return ''
  base_media=media_base_url or '/assets'
- cards_v=''.join(f'<figure class="pv-card"><video controls preload="none" playsinline src="{base_media}/{slug}.mp4"></video><figcaption>{esc(cap)}</figcaption></figure>' for slug,cap in items)
+ cards_v=''.join(f'<figure class="pv-card"><video controls preload="none" playsinline poster="/assets/posters/{slug}.webp" src="{base_media}/{slug}.mp4"></video><figcaption>{esc(cap)}</figcaption></figure>' for slug,cap in items)
  return f'<div class="sec-head sub"><div><small>Operations in action</small><h2>Videos</h2></div></div><div class="page-videos">{cards_v}</div>'
 partners=[
  ('tata','Tata'),
