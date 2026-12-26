@@ -293,7 +293,74 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   section='<div class="sec-head"><div><small>Our capabilities</small><h2>Logistics services</h2></div><p>Storage, private rail siding and fleet dispatch run from one integrated park on Bhandara Road, Nagpur.</p></div>'+cards(services,indexed=True)+'<div class="sec-head sub"><div><small>Inside Swetal</small><h2>Group &amp; location</h2></div></div>'+cards([1,13,5])
  elif i==2:
   body=hero(names[i],'infrastructure','Swetal Logistics')
-  section=f'<div class="founder founder-inline"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div><div><small>Founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>{esc(desc)}</p></div></div>'+rows(details[i])+render_gallery(i)+'<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
+  founder_story='''
+  <div class="sec-head sub"><div><small>Founder’s story</small><h2>Humble beginnings, unbreakable dreams</h2></div></div>
+  <div class="founder-opening">
+   <blockquote class="founder-quote">“True strength is not only in lifting heavy loads, but in uplifting people with honesty and care.”</blockquote>
+   <div class="founder-bio">
+    <p>Some people build companies. A few build legacies. <strong>Late Shri Mukund Bhai Ved</strong> is one of those rare souls whose story touches both the world of business and the world of spirit. As the founder of the Mukund Group and its well-respected logistics wing, Swetal Logistics, he is proof that strong values and persistent hard work can turn even the toughest challenges into shining opportunities.</p>
+    <p>Late Shri Mukund Bhai Ved’s life began in difficult conditions. Losing his father while still young, he and his family often struggled just to eat a simple meal. Though he sometimes had to skip breakfast, he never skipped the chance to learn, to work, or to dream. He accepted small roles with his uncle, working his way up bit by bit until, in 1969, he made his first bold step as a steel trader. All he had was determination and a deep belief in doing the right thing.</p>
+   </div>
+  </div>
+  <div class="founder-stories">
+   <article class="fs-row">
+    <div class="fs-img"><img loading="lazy" src="/assets/material.webp" alt="Steel coils stored inside the Swetal Logistics warehouse"></div>
+    <div class="fs-copy">
+     <small>01 · Integrity</small>
+     <h3>Building with ethics</h3>
+     <p>What sets Mukund Bhai Ved apart is not only his ability to build a successful company but his commitment to honesty. In every deal, he keeps careful records, makes sure that everyone is paid fairly, and always returns what does not belong to him. This attention to ethics is the heart of his success. His partners and customers know him to be a man of his word, and that trust has helped Mukund Group become one of India’s leading names in material handling, warehousing, and logistics.</p>
+    </div>
+   </article>
+   <article class="fs-row fs-rev">
+    <div class="fs-copy">
+     <small>02 · Community</small>
+     <h3>Business with a big heart</h3>
+     <p>Late Shri Mukund Bhai Ved’s kindness comes from his own life experience. He knows what it means to live with little, so he gives freely to those who have less. He has donated to eye hospitals and temples, even built a shelter for cows, schools, old age homes, orphanages, and NGOs.</p>
+     <p class="fs-pull">“His business isn’t just about profits—it’s about making lives better.”</p>
+    </div>
+    <div class="fs-img"><img loading="lazy" src="/assets/gallery/founder-ngo.webp" alt="Late Shri Mukund Bhai Ved at the cow shelter and community initiative"></div>
+   </article>
+   <article class="fs-row">
+    <div class="fs-img"><img loading="lazy" src="/assets/gallery/founder-award.webp" alt="Mukund Group and Swetal Logistics recognition ceremony"></div>
+    <div class="fs-copy">
+     <small>03 · Legacy</small>
+     <h3>The making of Mukund Group and Swetal Logistics</h3>
+     <p>Mukund Group is now a respected leader in the world of steel transport, storage, and logistics. The company collaborates with giant firms such as L&amp;T, NTPC, Tata Steel, and Indian Railways. Swetal Logistics, under Ved’s guidance, is known for speed, safety, and service. The future is bright: plans are set to grow into new fields like food, farming, education, and health care.</p>
+    </div>
+   </article>
+  </div>
+  <div class="sec-head sub"><div><small>Guiding principles</small><h2>Wisdom for the next generation</h2></div></div>
+  <div class="wisdom-grid">
+   <article class="wisdom-card">
+    <svg class="wisdom-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 10h.01M15 10h.01"/></svg>
+    <p><strong>“Be ready to start at the bottom.”</strong> Do not dream of reaching the top before you know the basics.</p>
+   </article>
+   <article class="wisdom-card">
+    <svg class="wisdom-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9.5" r="2.2"/><path d="M3.5 18.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 18.5c.2-2.2 1.6-3.7 3.8-3.7 1.2 0 2.2.5 2.7 1.4"/></svg>
+    <p>Whatever you do, <strong>learn with patience, work hard,</strong> and success will follow.</p>
+   </article>
+   <article class="wisdom-card">
+    <svg class="wisdom-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+    <p>Real greatness comes from <strong>staying true to values</strong> and lifting up those around us.</p>
+   </article>
+  </div>
+  <p class="wisdom-note">Through Late Shri Mukund Bhai Ved’s example, we learn that when you rise honestly and work with heart, every step becomes a lasting achievement.</p>
+  <div class="sec-head sub"><div><small>Milestones</small><h2>From 1970 to today: a journey of growth and trust</h2></div></div>
+  <ol class="timeline">
+   <li><span class="tl-num">1</span><div class="tl-card"><strong>1970</strong><p>Swetal began its journey by trading iron and steel, laying the foundation of trust and commitment in the industry.</p></div></li>
+   <li><span class="tl-num">2</span><div class="tl-card"><strong>1980</strong><p>Evolved into a reputed manufacturer of structural and reinforcement steel, achieving BIS, DGSD, and PGCL certifications.</p></div></li>
+   <li><span class="tl-num">3</span><div class="tl-card"><strong>1990</strong><p>Expanded manufacturing capacity with modern facilities to meet growing national demand.</p></div></li>
+   <li><span class="tl-num">4</span><div class="tl-card"><strong>2000</strong><p>Forged a strategic alliance with Tata Steel as Consignment Agent, strengthening supply chain capabilities.</p></div></li>
+   <li><span class="tl-num">5</span><div class="tl-card"><strong>2010</strong><p>Developed an ultra-modern hub stockyard, becoming a key distribution point for Western and Southern India.</p></div></li>
+   <li><span class="tl-num">6</span><div class="tl-card"><strong>2020</strong><p>Ventured into large-scale warehousing, transportation, crane hiring, and logistics for industry leaders like TELCON and Reliance.</p></div></li>
+   <li><span class="tl-num">7</span><div class="tl-card"><strong>TODAY</strong><p>Operating a nationwide logistics network, delivering world-class solutions with efficiency, scale, and innovation.</p></div></li>
+  </ol>
+  <article class="founder-next">
+   <small>Continuing the legacy</small>
+   <h3>Next generation leadership</h3>
+   <p>His legacy continues through Shailesh Ved (Managing Director), Paresh Ved (Managing Director) and Dharmesh Ved (Managing Director), alongside the third generation — Sukesh Ved, Vrajesh Ved and Krupesh Ved — expanding into new sectors with modern innovation.</p>
+  </article>'''
+  section=f'<div class="founder founder-inline"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div><div><small>Founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>{esc(desc)}</p></div></div>'+founder_story+'<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
  elif i==15:
   section+='<div class="grid">'
   for j,(num,t,d,c,img,date) in enumerate(data['posts']):
