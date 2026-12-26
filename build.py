@@ -21,6 +21,10 @@ if (Path('assets')/'testimonials').is_dir():
  (out/'assets'/'testimonials').mkdir(parents=True,exist_ok=True)
  for f in (Path('assets')/'testimonials').iterdir():
   if f.suffix in ('.webp','.png'):shutil.copy2(f,out/'assets'/'testimonials')
+if (Path('assets')/'gallery').is_dir():
+ (out/'assets'/'gallery').mkdir(parents=True,exist_ok=True)
+ for f in (Path('assets')/'gallery').iterdir():
+  if f.suffix in ('.webp','.png'):shutil.copy2(f,out/'assets'/'gallery')
 for f in ['site.css','site.js']:shutil.copy2(f,out)
 names=['Home','About Swetal','Our founder','Awards & certifications','Client experience','Why Nagpur','Our team','Warehousing','Road transportation','Material handling','Private railway siding','Cold storage','Supply chain management','Infrastructure','Sustainability','Insights','Careers','Contact us','Third-party logistics','Steel stockyard','Carrying & forwarding']
 images='road road-4 founder-1__sharpen award material road-5 team-3 warehouse-bg road material railwaysiding cold management infrastructure solar-panel-1 DISPATCH supply2 gate truck-ai steel DISPATCH'.split()
@@ -108,30 +112,128 @@ def hero(title,img,label):
 def rows(items):
  return ''.join(f'<article><h3>{esc(k)}</h3><p>{esc(v)}</p></article>' for k,v in items)
 details={
-1:[('Mukund Group','Swetal brings the group’s storage, rail handling and road transport operations together at Mahalgaon. Cargo can move from a railway rake into a warehouse and leave by truck from the same site.')],
-2:[('Late Shri Mukund Bhai Ved','The founder of Mukund Group built a family enterprise in Nagpur. The next generation continues his work across transport, warehousing and industrial infrastructure.')],
-3:[('CII SCALE Award','Supply chain and logistics recognition in 2024.'),('Tata Steel','Best Vendor Service Award for work with the steel industry.')],
-4:[('SAIL & Tata Steel','35 lakh tonnes transported.'),('CONCOR','1,00,000 TEUs handled.'),('Steel logistics','5,000 steel rakes handled.')],
-5:[('Road connections','NH-44 links north and south India. NH-53 connects the park to the east and west via Bhandara Road.'),('Rail access','Private siding lets consignments transfer between rail, storage and road at the park.')],
-6:[(n,r+' · '+b) for n,r,b in data['team']],
-7:[('Open yards','Outdoor storage for construction material, containers and machinery with heavy-duty loading zones.'),('Covered sheds','Racked storage for spare parts and palletised inventory, with controlled access and round-the-clock surveillance.')],
-8:[('Shreyas Associates','The Mukund Group transport business coordinates road freight and rake handling for steel, cement and fertiliser clients.'),('Request a freight quote','Share the pickup point, destination, load weight and dispatch date with our transport team.')],
-9:[('Overhead lifting','EOT cranes handle loads from 5 to 45 tonnes, including steel and heavy industrial goods.'),('Warehouse movement','Forklifts rated for 3 to 5 tonnes and reach trucks move pallets into storage and dispatch areas.')],
-10:[('Rail to warehouse','Unload steel and bulk cargo directly at the private siding. Transfer consignments to covered sheds or open yards.'),('Rail to road','Coordinate rake unloading and onward truck dispatch through the same team.')],
-11:[('Storage conditions','The team manages temperature and humidity to limit moisture changes in grain, spice and dry fruit inventories.'),('Planning a consignment','Share the commodity, packaging, storage duration and required temperature range to check suitability.')],
-12:[('Inbound logistics','Coordinate procurement and deliveries to the warehouse with in-plant material movement.'),('Outbound distribution','Plan dispatch against inventory and customer orders, with reporting across the supply chain.')],
-13:[('Weighing','Six electronic weighbridges with capacities from 60 to 100 MT.'),('Lifting and storage','Truck-mounted cranes up to 70 tonnes, overhead cranes up to 45 tonnes and a 400-bin stacker crane.')],
-14:[('Solar generation','Solar panels at the facility supply renewable power for warehouse operations.'),('Plantation','Tree planting around the logistics park complements work to improve energy use.')],
-18:[('Contract logistics','Consolidate stock from multiple suppliers, store by product and coordinate regional deliveries from Nagpur.')],
-19:[('From rake to dispatch','Steel moves from the private siding to the yard by crane. The transport team coordinates onward dispatch by road.')],
-20:[('Regional distribution','Hold inventory in Nagpur, coordinate orders and dispatch stock to distributors across Vidarbha and central India.')]}
-details[1].append(('Group companies','Anandam Warehouse and Logistics Infrastructures Pvt. Ltd., Shreyas Associates and Swetal Enterprises work together under the Swetal Logistics brand.'))
-details[2].extend([('From steel trading to distribution','Mukund Bhai Ved began with iron and steel trading. The group expanded into structural and reinforcement steel, became a consignment agent for Tata Steel and developed a stockyard serving western and southern India.'),('Community work','His support for schools, eye hospitals and homes for older people grew from his own experiences of hardship as a child.')])
-details[3].append(('Management systems','ISO 9001 for quality management, ISO 14001 for environmental management and ISO 45001 for occupational health and safety.'))
-details[8].append(('Fleet capacity','Over 300 owned and 410 attached vehicles, including trailers rated for 27–42 tonnes and Taurus trucks for 20–30 tonnes. GPS tracking supports journeys between plants and distribution sites.'))
-details[18].append(('Industries served','Steel, construction, agriculture, retail, chemicals, paints, tools and pharmaceuticals. The team has handled automotive spare parts since 2006.'))
-details[19].append(('Tata Steel recognition','Tata Steel recognised the Nagpur yard in 2016 and gave it the Best Vendor Service Award for 2017–18.'))
-films={7:['Swetal'],8:['suraksh'],9:['Swetal','bytrain'],10:['Kanhan-railway','bytrain-update','railway-update']}
+1:[
+ ('Mukund Group','Swetal Logistics — a venture of the Mukund Group (Nagpur) — brings warehousing, private railway siding and road transport together at Mahalgaon. Cargo moves from railway rake into covered or open storage and out by truck from the same site.'),
+ ('Group companies','Anandam Warehouse and Logistics Infrastructures Pvt. Ltd., Shreyas Associates and Swetal Enterprises operate together under the Swetal Logistics brand.'),
+ ('Multimodal capabilities','Warehousing with real-time inventory tracking, road transport for flexible last-mile delivery, direct rail connectivity on the Bombay–Howrah main line, plus sea and air freight coordination for international cargo.'),
+ ('Quality & certifications','Certified under ISO 9001 (quality management), ISO 14001 (environmental management) and ISO 45001 (occupational health and safety).'),
+],
+2:[
+ ('Late Shri Mukund Bhai Ved','“A true legacy is not built in years, but in values that live on through generations.” Founder of the Mukund Group and Swetal Logistics, he built a respected family enterprise in Nagpur guided by integrity, fairness and hard work.'),
+ ('Next generation leadership','His legacy continues through Shailesh Ved (Managing Director), Paresh Ved (Managing Director) and Dharmesh Ved (Managing Director), alongside the third generation — Sukesh Ved, Vrajesh Ved and Krupesh Ved — expanding into new sectors with modern innovation.'),
+ ('From steel trading to distribution','Began with iron and steel trading, evolved into a reputed manufacturer of structural and reinforcement steel (BIS, DGSD and PGCL certified), forged a strategic alliance as Consignment Agent for Tata Steel, and developed an ultra-modern hub stockyard serving western and southern India.'),
+ ('Community work','Having experienced hardship as a child, he supported eye hospitals, temples, schools, old-age homes and a shelter for cows — believing that business is about making lives better, not just profits.'),
+],
+3:[
+ ('CII SCALE Award (2024)','Supply chain and logistics excellence recognition awarded by the Confederation of Indian Industry.'),
+ ('Tata Steel Best Vendor Service Award','Recognised for Nagpur steel stockyard operations in 2016 and awarded Best Vendor Service Award for 2017–18.'),
+ ('ISO Management Systems','ISO 9001 for quality management, ISO 14001 for environmental management and ISO 45001 for occupational health and safety.'),
+],
+4:[
+ ('SAIL & Tata Steel','35 lakh tonnes transported.'),
+ ('CONCOR','1,00,000 TEUs handled.'),
+ ('Steel logistics','5,000+ steel rakes handled.'),
+ ('Auto spare parts (since 2006)','₹800 Crores of construction machinery spare parts warehoused.'),
+],
+5:[
+ ('Diamond Crossing hub','Positioned at the geographical heart of India, Nagpur connects the country’s east–west and north–south corridors for faster, lower-cost national distribution.'),
+ ('Road connections','NH-44 links north and south India. NH-53 (Bhandara Road) links east and west India, with 24 to 30 hour road transit to Mumbai, Delhi, Kolkata and Chennai.'),
+ ('Rail access','Direct connection to the Bombay–Howrah main line via Swetal’s private railway siding lets consignments transfer seamlessly between rail, storage and road.'),
+],
+6:[(n,r+' · '+b) for n,r,b in data['team']]+[
+ ('Warehouse & Inventory Team','Skilled professionals ensuring safe storage, organization, inventory accuracy and timely cargo handling.'),
+ ('Engineering & Maintenance Team','Technical experts maintaining cranes, forklifts, weighbridges, vehicles and operational systems for peak reliability.'),
+ ('Operations & Planning Team','Coordinating routes, rake schedules and resources for smooth, predictable dispatches.'),
+ ('Customer Support & Delivery Team','Dedicated drivers and support staff ensuring safe, transparent and on-time transportation.'),
+],
+7:[
+ ('Open yards','Spacious open yards suitable for containers, construction materials, heavy machinery and oversized bulk cargo. Includes secure boundary fencing, 24/7 surveillance & access control, and heavy-duty loading/unloading zones.'),
+ ('Covered warehousing','Enclosed, dust-proof warehouses with racking and pallet systems for electronics, FMCG, automotive spare parts and pharmaceuticals, plus climate-control options and inventory management & tracking.'),
+ ('Park scale','1.5 million sq. ft. of combined open and covered warehousing on NH-53, Bhandara Road, supported by an 8,000 sq. ft. furnished admin office and six electronic weighbridges (60–100 MT).'),
+],
+8:[
+ ('Shreyas Associates (Est. 1994)','An award-winning, ISO-certified leader in road logistics, transportation, material/rake handling and supply chain management serving Tata Steel, JSW, JSPL, Deepak Fertilizers, Smart Chem, Tata-Hitachi, ThyssenKrupp and Sunflag Steel.'),
+ ('Fleet capacity','Over 300 owned vehicles and 410 attached vehicles, including trailers rated for 27–42 tonnes, Taurus trucks (20–30 tonnes), specialized well-bed trailers for body panels, and LNG trailers for lower-emission transport.'),
+ ('GPS-enabled freight & rake handling','Real-time GPS-tracked fleet moving raw materials and finished goods between plants and distribution hubs, paired with experienced manpower for bulk rake loading and unloading.'),
+ ('Supporting infrastructure','Backed by 1M+ sq. ft. of covered warehouses for bagged cargo, 2M+ sq. ft. of open storage for bulk materials, 350+ acres of industrial land and private railway sidings around Nagpur.'),
+],
+9:[
+ ('EOT Cranes (5 to 45 Tons)','High-capacity overhead cranes for lifting steel coils, heavy containers and industrial goods across wide warehouse spans.'),
+ ('Forklifts (3 to 5 Tons)','Versatile forklifts managing palletized goods and streamlining dock loading and unloading with high maneuverability.'),
+ ('Reach Trucks','Extended lift height and reach for high stacking in narrow aisles, maximizing vertical warehouse storage.'),
+ ('Stacker Cranes','Automated 400-bin stacker crane system for high-bay warehousing, boosting storage density and picking speed.'),
+ ('Dock Levelers & BT Lifts','Heavy-duty dock levelers bridging loading docks and trucks safely across varying heights, plus 15 BT lifts for compact internal movement.'),
+],
+10:[
+ ('Direct Indian Railways connection','Privately owned and operated railway siding in Nagpur directly connected to the Bombay–Howrah main line for rake loading and unloading without third-party intervention.'),
+ ('Faster turnaround & lower cost','Streamlined unloading reduces transit delays, demurrage charges and double handling for steel and bulk cargo.'),
+ ('Rail to warehouse & road','Cargo unloaded at the siding transfers directly into our steel stockyard, covered sheds or open yards and leaves onward by truck through the same team.'),
+],
+11:[
+ ('5,000 MT capacity · 6 chambers','Temperature- and humidity-controlled cold storage across six advanced chambers designed to preserve food grains, spices and dry fruits.'),
+ ('Conveyor & automation systems','Conveyor-based loading and unloading cuts handling time, supported by modern cooling and electrical automation for consistent temperature control.'),
+ ('Dry warehouse & packhouse','Supplementary ventilated dry warehousing plus packhouse facilities for sorting, grading, packaging and dispatch.'),
+],
+12:[
+ ('Inbound & contract logistics','Coordinate procurement, supplier consolidation and deliveries into the warehouse alongside in-plant material movement.'),
+ ('Smart warehousing & fleet','Technology-backed inventory tracking, GPS fleet management and dispatch planning tailored to customer orders.'),
+ ('Analytics & visibility','Performance reporting and supply chain tracking across storage, rail handling and onward distribution.'),
+],
+13:[
+ ('Storage & weighing','1.5 million sq. ft. of covered/open warehousing, an 8,000 sq. ft. furnished admin office, and six electronic weighbridges (60–100 MT).'),
+ ('Heavy lifting equipment','EOT cranes (5–45 tons), truck-mounted cranes (8–70 tons), Farhana cranes (8–12 tons), 15 BT lifts, 7 forklifts, reach trucks and a 400-bin stacker crane.'),
+ ('Racking & power systems','Cantilever and boltless racking, 11 KVA HT line (323 KW capacity), 2×250 KVA diesel generators and a 600 KW solar power plant.'),
+],
+14:[
+ ('Solar power (600 KW)','On-site solar panels generate clean renewable electricity for warehouse operations and lower energy costs.'),
+ ('Energy-efficient cold chain & rail shift','Low-energy cold storage systems, shifting bulk freight from road to rail, smart route optimization and ongoing EV/automation initiatives cut emissions.'),
+ ('Plantation & ESG governance','Regular tree-planting drives, local job creation, workplace safety, reduced plastic waste and transparent sustainability reporting.'),
+],
+18:[
+ ('Contract logistics','Consolidate stock from multiple suppliers, store by product category and coordinate regional deliveries across central India from Nagpur.'),
+ ('Industries served','Steel, construction, agriculture, retail, chemicals, paints, tools and pharmaceuticals. Handling automotive spare parts since 2006 (₹800 Cr handled).'),
+],
+19:[
+ ('From rake to dispatch','Steel moves straight from the private railway siding to the stockyard by EOT cranes (up to 45 tons), with onward road dispatch handled by our own fleet.'),
+ ('Tata Steel recognition','Recognised by Tata Steel in 2016 and awarded the Best Vendor Service Award for 2017–18. Over 5,000 steel rakes handled.'),
+],
+20:[
+ ('Regional distribution','Hold inventory in Nagpur, process orders accurately and dispatch stock to distributors across Vidarbha and central India.'),
+],
+}
+films={
+ 7:[('Swetal','Warehouse & park overview')],
+ 8:[('suraksh','Road transport & safety fleet')],
+ 9:[('Swetal','Warehouse material handling'),('bytrain','Train rake & crane handling')],
+ 10:[('Kanhan-railway','Kanhan private railway siding'),('bytrain-update','Rail rake unloading update'),('railway-update','Private railway operations')],
+}
+galleries={
+ 1:[('about-iso','ISO 9001, 14001 & 45001 certifications'),('wh-6','Swetal Logistics park exterior'),('infra-fert','Industrial warehousing bay')],
+ 2:[('founder-award','Tata Steel recognition for the Nagpur yard'),('founder-ngo','Mukund Group community & NGO work')],
+ 3:[('award-1','Award recognition ceremony'),('award-2','Industry & vendor service award'),('award-3','Excellence recognition')],
+ 7:[('wh-1','Open warehousing yard'),('wh-2','Heavy cargo storage yard'),('wh-3','Covered warehouse racking'),('wh-4','Warehouse loading zone'),('wh-5','Pallet & industrial storage'),('wh-6','Park exterior on NH-53')],
+ 8:[('trans-1','Shreyas Associates highway fleet'),('trans-2','Road freight & trailer dispatch'),('trans-3','Cargo loading operation'),('trans-4','Heavy material loading'),('trans-6','Commercial transport fleet')],
+ 9:[('mat-1','EOT overhead crane handling'),('mat-2','Warehouse forklift operations'),('mat-3','High-bay stacker crane'),('mat-4','Heavy material yard handling')],
+ 10:[('rail-1','Private railway siding track'),('rail-2','Railway rake placement'),('rail-3','Direct rail-to-yard loading'),('rail-4','Siding track infrastructure')],
+ 11:[('cold-1','Temperature-controlled chamber'),('cold-2','Cold storage racking aisle'),('cold-3','Cooling & ventilation bay'),('cold-4','Bulk grain & spice storage')],
+ 12:[('wh-3','Smart warehouse racking'),('trans-1','Connected fleet operations'),('rail-2','Multimodal rail integration')],
+ 13:[('infra-fert','Bulk & covered storage bay'),('infra-panel','Well-bed panel transport trailer'),('mat-1','Overhead EOT crane'),('mat-3','400-bin stacker crane')],
+ 14:[('sus-solar','600 KW solar power plant'),('sus-plant','Green plantation around the park'),('cold-3','Energy-efficient cold storage')],
+ 18:[('wh-3','Racked 3PL inventory'),('trans-1','Regional fleet dispatch'),('rail-2','Rail-linked consolidation')],
+ 19:[('rail-1','Steel rake unloading siding'),('mat-1','Overhead crane coil lifting'),('wh-1','Steel stockyard bay')],
+ 20:[('wh-5','Distributor stock holding'),('trans-3','Order loading & dispatch'),('wh-6','Nagpur central hub')],
+}
+def render_gallery(i):
+ items=galleries.get(i,[])
+ if not items:return ''
+ figs=''.join(f'<figure class="pg-item"><img loading="lazy" src="/assets/gallery/{slug}.webp" alt="{esc(cap)}"><figcaption>{esc(cap)}</figcaption></figure>' for slug,cap in items)
+ return f'<div class="sec-head sub"><div><small>Gallery</small><h2>Inside operations</h2></div></div><div class="page-gallery">{figs}</div>'
+def render_videos(i):
+ items=films.get(i,[])
+ if not items:return ''
+ base_media=media_base_url or '/assets'
+ cards_v=''.join(f'<figure class="pv-card"><video controls preload="none" playsinline src="{base_media}/{slug}.mp4"></video><figcaption>{esc(cap)}</figcaption></figure>' for slug,cap in items)
+ return f'<div class="sec-head sub"><div><small>Operations in action</small><h2>Videos</h2></div></div><div class="page-videos">{cards_v}</div>'
 partners=[
  ('tata','Tata'),
  ('tata-hitachi','Tata Hitachi'),
@@ -191,7 +293,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   section='<div class="sec-head"><div><small>Our capabilities</small><h2>Logistics services</h2></div><p>Storage, private rail siding and fleet dispatch run from one integrated park on Bhandara Road, Nagpur.</p></div>'+cards(services,indexed=True)+'<div class="sec-head sub"><div><small>Inside Swetal</small><h2>Group &amp; location</h2></div></div>'+cards([1,13,5])
  elif i==2:
   body=hero(names[i],'infrastructure','Swetal Logistics')
-  section=f'<div class="founder founder-inline"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div><div><small>Founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>{esc(desc)}</p></div></div>'+rows(details[i])+'<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
+  section=f'<div class="founder founder-inline"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div><div><small>Founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>{esc(desc)}</p></div></div>'+rows(details[i])+render_gallery(i)+'<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
  elif i==15:
   section+='<div class="grid">'
   for j,(num,t,d,c,img,date) in enumerate(data['posts']):
@@ -209,7 +311,8 @@ for i,(slug,title,desc) in enumerate(data['meta']):
  else:
   section+=rows(details[i])
   if i==4:section+='<div class="sec-head sub"><div><h2>Project history</h2></div></div>'+''.join('<article>'+esc(record)+'</article>' for record in data['track'])+partners_html.replace('class="partners"','class="partners partners-inline"')+reviews_all
-  for j,f in enumerate(films.get(i,[])):section+=f'<button class="btn film-btn" data-film="{f}">▶ Watch film {j+1 if len(films[i])>1 else ""}</button> '
+  section+=render_videos(i)
+  section+=render_gallery(i)
   section+='<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
  extra_bottom=(partners_html+reviews_home) if i==0 else ''
  cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p><a href="https://www.google.com/maps/search/?api=1&amp;query=Swetal+Logistic+Mahalgaon+Nagpur" target="_blank" rel="noopener noreferrer">16 Km Stone, NH-53, Bhandara Road, Nagpur</a> &nbsp;·&nbsp; <a href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
