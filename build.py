@@ -388,22 +388,25 @@ for i,(slug,title,desc) in enumerate(data['meta']):
     <article class="spec-card"><small>03 · Storage</small><h3>Secure storage for bagged &amp; bulk materials</h3><p>1M+ sq. ft. of covered warehouses and 2M+ sq. ft. of open yards for fertilizers, sugar, steel, and other bulk cargo.</p></article>
     <article class="spec-card"><small>04 · Optimization</small><h3>Customized supply chain optimization</h3><p>End-to-end solutions designed to optimize costs, improve turnaround time, and streamline logistics operations nationally.</p></article>
    </div>
-   <div class="sec-head sub"><div><small>Fleet &amp; facilities</small><h2>Equipped for high-volume, safe &amp; sustainable operations</h2></div></div>
+   <div class="kpi-strip">
+    <div><em>Owned + Attached</em><strong>710+</strong><span>300+ owned &amp; 410 attached trucks</span></div>
+    <div><em>Regional Volume</em><strong>3.5M+ MT</strong><span>Moved locally in Vidarbha since 2015</span></div>
+    <div><em>National Volume</em><strong>10.2M MT</strong><span>Transported across India since 2015</span></div>
+    <div><em>Rail Experience</em><strong>12,600+</strong><span>Railway rakes handled over 20 years</span></div>
+   </div>
    <div class="split-band rev">
     <div class="split-body">
-     <small>Our strengths</small>
-     <h3>Owned capacity, specialized trailers &amp; cleaner fuel</h3>
+     <small>Fleet &amp; facilities</small>
+     <h3>Equipped for high-volume, safe &amp; sustainable operations</h3>
      <ul class="check-list">
-      <li>Fleet of 300+ owned vehicles and 410 attached vehicles, including trailers (27–42 tonnes) and Taurus trucks (20–30 tonnes).</li>
-      <li>Specialized well-bed trailers for transporting sensitive materials like body panels.</li>
-      <li>1 million sq. ft. of covered warehouses for bagged cargo.</li>
-      <li>2 million sq. ft. of open storage space for bulk materials.</li>
-      <li>350+ acres of open industrial land.</li>
-      <li>Private railway sidings in and around Nagpur.</li>
-      <li>Investment in LNG trailers for eco-friendly transportation.</li>
+      <li>300+ owned and 410 attached vehicles — trailers (27–42 tonnes) &amp; Taurus trucks (20–30 tonnes)</li>
+      <li>Specialized well-bed trailers for body panels &amp; sensitive cargo</li>
+      <li>1M sq. ft. covered warehouses &amp; 2M sq. ft. open yards for bulk cargo</li>
+      <li>350+ acres of open industrial land with private railway sidings</li>
+      <li>LNG trailers for cleaner, eco-friendly long-haul transport</li>
      </ul>
     </div>
-    <div class="split-media"><img loading="lazy" src="/assets/gallery/trans-1.webp" alt="Swetal Logistics Shreyas Associates highway fleet"></div>
+    <div class="split-media"><img loading="lazy" src="/assets/gallery/trans-6.webp" alt="Swetal Logistics Tata Prima LNG fleet handover"></div>
    </div>
    <div class="split-band">
     <div class="split-media"><img loading="lazy" src="/assets/gallery/trans-3.webp" alt="Forklift loading cargo into transport truck"></div>
@@ -411,17 +414,11 @@ for i,(slug,title,desc) in enumerate(data['meta']):
      <small>Proven track record</small>
      <h3>Three decades of dependable movement</h3>
      <ul class="check-list">
-      <li>Transported <strong>3.5+ million MT</strong> of material locally in Vidarbha and <strong>10.2 million MT</strong> nationally since 2015.</li>
-      <li>Handled approximately <strong>12,600+ railway rakes</strong> over the past 20 years.</li>
-      <li>Trusted by major corporations <strong>since 1994</strong>, known across Nagpur for reliability and innovation.</li>
+      <li><strong>3.5+ million MT</strong> moved locally in Vidarbha and <strong>10.2 million MT</strong> nationally since 2015</li>
+      <li><strong>12,600+ railway rakes</strong> handled over the past 20 years</li>
+      <li>Trusted by major corporations <strong>since 1994</strong> for reliability &amp; innovation</li>
      </ul>
     </div>
-   </div>
-   <div class="kpi-strip">
-    <div><em>Owned + Attached</em><strong>710+</strong><span>300+ owned &amp; 410 attached trucks</span></div>
-    <div><em>Regional Volume</em><strong>3.5M+ MT</strong><span>Moved locally in Vidarbha since 2015</span></div>
-    <div><em>National Volume</em><strong>10.2M MT</strong><span>Transported across India since 2015</span></div>
-    <div><em>Rail Experience</em><strong>12,600+</strong><span>Railway rakes handled over 20 years</span></div>
    </div>''',
    9:f'''
    <p class="inline-note">Our material handling equipment includes EOT cranes, forklifts, reach trucks, stacker cranes, dock levelers and BT lifts, supported by six electronic weighbridges for accurate weighing of incoming and outgoing loads.</p>
