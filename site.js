@@ -88,9 +88,9 @@ if (brandIntro) {
     });
   }
 }
-const showroom = get('#showroom');
+const homeHero = get('.hero.home');
 // Reveal homepage content once as it enters view, without a scroll listener.
-if (showroom && 'IntersectionObserver' in window && 'animate' in Element.prototype) {
+if (homeHero && 'IntersectionObserver' in window && 'animate' in Element.prototype) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const entrance = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -108,220 +108,47 @@ if (showroom && 'IntersectionObserver' in window && 'animate' in Element.prototy
   ).forEach(element => entrance.observe(element));
 }
 
-if (showroom) {
-  const deferredImages = [...showroom.querySelectorAll('img[data-src]')];
-  const loadDeferredImages = () => {
-    deferredImages.forEach(image => {
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      image.src = image.dataset.src;
-      image.removeAttribute('data-src');
-    });
-  };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || scrollY > 80) {
-    loadDeferredImages();
-  } else {
-    const loadOnScroll = () => {
-      if (scrollY <= 80) return;
-      loadDeferredImages();
-      removeEventListener('scroll', loadOnScroll);
-    };
-    addEventListener('scroll', loadOnScroll, {passive:true});
-  }
-}
-if (showroom && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const stage = get('.sr-stage');
-  const hall = get('.sr-hall');
-  const beam = get('.sr-beam');
-  const vig = get('.sr-vignette');
-  const hero = get('.sr-hero');
-  const wall = get('#sr-gallery');
-  const bar = get('#sr-bar');
-  const label = get('#sr-label');
-  const jump = get('#sr-jump');
-  const aisles = [...document.querySelectorAll('.sr-aisle')];
-  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-  const ease = t => 1 - Math.pow(1 - t, 3);
-  const icoDown = '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M8 3V12.5M4 8.5L8 12.5L12 8.5"/></svg>';
-  const icoDiag = '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 4L12 12M12 5.5V12H5.5"/></svg>';
-  let mouseX = 0, mouseY = 0, mx = 0, my = 0, lastMode = '', rafId = 0;
+if (homeHero) {
+  if (scrollY < 40 && !reduceMotion) homeHero.classList.add('intro-anim');
+  const slides = [...homeHero.querySelectorAll('.bg')];
+  const links = [
+    ['/transportation', 'Road transportation'],
+    ['/warehouse', 'Warehousing'],
+    ['/private-railway', 'Private railway siding']
+  ];
+  const count = get('#count');
+  const feature = get('#feature');
+  const pause = get('#pause');
+  const arrowIco = '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12V10.5"/></svg>';
+  let current = 0;
+  let timer = null;
+  let userPaused = reduceMotion;
 
-  const touch = matchMedia('(hover: none), (pointer: coarse), (max-width: 680px)');
-  let start, end, width, light;
-  function measure() {
-    start = showroom.getBoundingClientRect().top + scrollY;
-    end = start + Math.max(1, showroom.offsetHeight - stage.offsetHeight);
-    width = innerWidth;
-    light = touch.matches;
-    stage.classList.toggle('light-motion', light);
-  }
-  measure();
-  const progress = () => clamp((scrollY - start) / (end - start));
-  const isVisible = () => scrollY <= end + stage.offsetHeight + 80 && scrollY + innerHeight >= start - 80;
-
-  // Snap immediately to restored scroll position on reload / bfcache so there is zero whip
-  let targetP = progress();
-  let p = targetP;
-  if (scrollY < 40) stage.classList.add('intro-anim');
-
-  function apply() {
-    const zEase = ease(p);
-    const shiftX = -mx * 1.4;
-    const shiftY = -my * 0.9;
-    hall.style.transform = `translate3d(${shiftX.toFixed(3)}%,${shiftY.toFixed(3)}%,0) scale(${(1.02 + zEase * (light ? 0.48 : 1.48)).toFixed(4)})`;
-    if (!light) {
-      beam.style.opacity = (0.35 + Math.sin(p * Math.PI) * 0.45).toFixed(3);
-      beam.style.transform = `translate3d(${((p - 0.5) * 8).toFixed(2)}%,${(-p * 4).toFixed(2)}%,0) scale(${(1 + p * 0.25).toFixed(4)})`;
-    }
-    vig.style.opacity = (1 - clamp((p - 0.08) / 0.55) * 0.62).toFixed(3);
-
-    const heroOut = clamp(p / 0.28);
-    hero.style.opacity = (1 - heroOut).toFixed(3);
-    hero.style.transform = `translate3d(0,${(-heroOut * 60).toFixed(1)}px,0) scale(${(1 + heroOut * 0.08).toFixed(4)})`;
-    hero.style.visibility = heroOut > 0.99 ? 'hidden' : 'visible';
-    hero.style.pointerEvents = heroOut > 0.6 ? 'none' : 'auto';
-
-    // Distant gallery wall stays hidden at entrance and zooms up cleanly on scroll
-    const wallScale = 0.16 + Math.pow(p, 1.55) * 0.84;
-    const wallLift = (1 - zEase) * 4;
-    const tiltOn = !light ? clamp((p - 0.55) / 0.45) : 0;
-    const wallRotY = -mx * 3.5 * tiltOn;
-    const wallRotX = my * 2 * tiltOn;
-    const wallOp = width <= 680 ? clamp((p - 0.52) / 0.26) : clamp((p - 0.12) / 0.42);
-    wall.style.transform = `translate3d(-50%,calc(-50% + ${wallLift.toFixed(2)}%),0) scale(${wallScale.toFixed(4)}) rotateY(${wallRotY.toFixed(2)}deg) rotateX(${wallRotX.toFixed(2)}deg)`;
-    wall.style.opacity = wallOp.toFixed(3);
-    wall.style.visibility = wallOp > 0.01 ? 'visible' : 'hidden';
-    wall.classList.toggle('live', p > 0.72);
-
-    // Side corridor panels stay strictly hidden at entrance and appear only once scrolled
-    const w = width;
-    aisles.forEach(el => {
-      if (p < 0.08) {
-        el.style.opacity = '0';
-        el.style.visibility = 'hidden';
-        el.classList.remove('live');
-        return;
-      }
-      const z0 = Number(el.dataset.z);
-      const isLeft = el.classList.contains('left');
-      const dir = isLeft ? -1 : 1;
-      let vis, op;
-      if (w <= 680) {
-        // Clean flat side-by-side fade/lift on phone (no sideways clip or ghosting)
-        const fadeIn = clamp((p - 0.14) / 0.14);
-        const fadeOut = clamp((0.62 - p) / 0.14);
-        vis = fadeIn * fadeOut;
-        op = vis;
-        const liftY = (0.5 - clamp((p - 0.14) / 0.48)) * 34;
-        const sc = 0.94 + ease(clamp((p - 0.14) / 0.24)) * 0.06;
-        el.style.transform = `translate3d(0,calc(-50% + ${liftY.toFixed(1)}px),0) scale(${sc.toFixed(3)})`;
-      } else if (w <= 960) {
-        const local = (p - (z0 - 0.14)) / 0.52;
-        vis = clamp(local * 2.4) * clamp((1.08 - local) * 2.2);
-        op = vis * 0.94;
-        const xPct = dir * (14 + local * 38);
-        const zPx = -420 + local * 780;
-        const rot = -dir * (42 - local * 14);
-        el.style.transform = `translate3d(${isLeft ? `calc(-100% + ${xPct.toFixed(2)}vw)` : `calc(100% + ${xPct.toFixed(2)}vw)`},-48%,${zPx.toFixed(0)}px) rotateY(${rot.toFixed(1)}deg)`;
-      } else {
-        const local = (p - (z0 - 0.14)) / 0.52;
-        vis = clamp(local * 2.4) * clamp((1.08 - local) * 2.2);
-        op = vis * 0.94;
-        const xPct = dir * (22 + local * 38);
-        const zPx = -520 + local * 940;
-        const rot = -dir * (48 - local * 16);
-        el.style.transform = `translate3d(${isLeft ? `calc(-100% + ${xPct.toFixed(2)}vw)` : `calc(100% + ${xPct.toFixed(2)}vw)`},-48%,${zPx.toFixed(0)}px) rotateY(${rot.toFixed(1)}deg)`;
-      }
-      el.style.opacity = op.toFixed(3);
-      el.style.visibility = op > 0.01 ? 'visible' : 'hidden';
-      el.classList.toggle('live', vis > 0.35);
-    });
-
-    bar.style.transform = `scaleX(${p.toFixed(4)})`;
-    const mode = p < 0.28 ? 'ent' : p < 0.78 ? 'cor' : p > 0.85 ? 'end' : 'wal';
-    if (mode !== lastMode) {
-      lastMode = mode;
-      label.textContent = mode === 'ent' ? '01 / Entrance' : mode === 'cor' ? '02 / Corridor' : '03 / Gallery wall';
-      jump.innerHTML = mode === 'end' ? `All services ${icoDown}` : `View featured pages ${icoDiag}`;
+  function move(step) {
+    current = (current + step + slides.length) % slides.length;
+    slides.forEach((img, i) => img.classList.toggle('active', i === current));
+    if (count) count.textContent = '0' + (current + 1) + ' / 0' + slides.length;
+    if (feature) {
+      const basePath = document.body.dataset.basePath || '';
+      feature.href = basePath + links[current][0];
+      feature.innerHTML = links[current][1] + ' ' + arrowIco;
     }
   }
-
-  function tick() {
-    rafId = 0;
-    targetP = progress();
-    const dp = targetP - p;
-    const dx = mouseX - mx;
-    const dy = mouseY - my;
-    p = light ? targetP : p + dp * 0.16;
-    mx += dx * 0.1;
-    my += dy * 0.1;
-    if (Math.abs(dp) < 0.0004) p = targetP;
-    if (Math.abs(dx) < 0.001) mx = mouseX;
-    if (Math.abs(dy) < 0.001) my = mouseY;
-    if (dp || dx || dy) apply();
-    if (p !== targetP || mx !== mouseX || my !== mouseY) kick();
-  }
-  function kick() {
-    if (!rafId && !document.hidden) rafId = requestAnimationFrame(tick);
-  }
-
-  apply();
-  function jumpToGallery() {
-    scrollTo({top: end, behavior: 'smooth'});
-  }
-  get('#sr-enter').onclick = jumpToGallery;
-  jump.onclick = () => p > 0.85 ? get('#services').scrollIntoView({behavior:'smooth'}) : jumpToGallery();
-
-  addEventListener('scroll', kick, {passive:true});
-  addEventListener('resize', () => { measure(); p = targetP = progress(); if (light) mouseX = mouseY = mx = my = 0; apply(); }, {passive:true});
-  addEventListener('pageshow', () => { measure(); p = targetP = progress(); if (light) mouseX = mouseY = mx = my = 0; apply(); }, {passive:true});
-  addEventListener('pointermove', e => {
-    if (light || e.pointerType !== 'mouse') return;
-    mouseX = (e.clientX / innerWidth - 0.5) * 2;
-    mouseY = (e.clientY / innerHeight - 0.5) * 2;
-    if (isVisible()) kick();
-  }, {passive:true});
-
-  // Subtle dust motes drifting across the warehouse sunbeam (paused when offscreen/hidden)
-  const canvas = get('#sr-dust');
-  if (canvas && !light) {
-    const ctx = canvas.getContext('2d');
-    const resize = () => {
-      canvas.width = stage.clientWidth * Math.min(devicePixelRatio, 1.5);
-      canvas.height = stage.clientHeight * Math.min(devicePixelRatio, 1.5);
-    };
-    resize();
-    addEventListener('resize', resize, {passive:true});
-    const motes = Array.from({length: 44}, () => ({
-      x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.9,
-      vx: 0.00008 + Math.random() * 0.00018, vy: -0.00012 - Math.random() * 0.0002,
-      a: 0.14 + Math.random() * 0.42
-    }));
-    let dustRaf = 0;
-    function dust() {
-      dustRaf = 0;
-      if (light || document.hidden || !isVisible()) return;
-      const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-      motes.forEach(m => {
-        m.x = (m.x + m.vx + 1) % 1;
-        m.y = (m.y + m.vy + 1) % 1;
-        const px = m.x * w, py = m.y * h;
-        const grad = ctx.createRadialGradient(px, py, 0, px, py, m.r * 3);
-        grad.addColorStop(0, `rgba(255,244,218,${m.a})`);
-        grad.addColorStop(1, 'rgba(255,244,218,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(px, py, m.r * 3, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      dustRaf = requestAnimationFrame(dust);
+  function setAuto(run) {
+    clearInterval(timer);
+    timer = null;
+    if (run && !document.hidden) timer = setInterval(() => move(1), 7500);
+    if (pause) {
+      pause.textContent = run ? 'Ⅱ' : '▶';
+      pause.setAttribute('aria-label', run ? 'Pause slideshow' : 'Play slideshow');
     }
-    const startDust = () => { if (!light && !dustRaf && !document.hidden && isVisible()) dustRaf = requestAnimationFrame(dust); };
-    startDust();
-    addEventListener('scroll', startDust, {passive:true});
-    document.addEventListener('visibilitychange', startDust);
   }
+  if (pause) pause.onclick = () => { userPaused = !userPaused; setAuto(!userPaused); };
+  homeHero.querySelectorAll('.rail button:not(#pause)').forEach((button, i) => {
+    button.onclick = () => { userPaused = true; setAuto(false); move(i ? 1 : -1); };
+  });
+  document.addEventListener('visibilitychange', () => setAuto(!userPaused && !document.hidden));
+  setAuto(!userPaused);
 }
 const player = get('#player');
 document.querySelectorAll('[data-film]').forEach(button => {
@@ -343,9 +170,8 @@ document.querySelectorAll('.close').forEach(button => button.onclick = () => but
 const chat = get('#chat');
 function updateScrollChrome() {
   header.classList.toggle('scrolled', scrollY > 40);
-  const sr = get('#showroom');
-  const pastShowroom = sr ? scrollY > sr.offsetTop + sr.offsetHeight - innerHeight + 80 : true;
-  chat.classList.toggle('show', pastShowroom);
+  const pastHero = homeHero ? scrollY > 350 : true;
+  chat.classList.toggle('show', pastHero);
 }
 addEventListener('scroll', updateScrollChrome, {passive:true});
 addEventListener('pageshow', updateScrollChrome, {passive:true});

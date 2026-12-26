@@ -168,35 +168,22 @@ for i,(slug,title,desc) in enumerate(data['meta']):
  body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
  section=f'<p class="lead">{esc(desc)}</p>'
  if i==0:
-  aisle=''.join(f'<a class="sr-aisle {side}" data-z="{z}" href="{href}"><img src="/assets/{img}.webp" alt="" decoding="async"><span>{label}</span><span class="sr-link-cta">View details {arrow_svg}</span></a>' for side,z,href,img,alt,label in [
-   ('left',0.24,'/transportation','road','Road transportation fleet','Road transportation'),
-   ('right',0.24,'/private-railway','railwaysiding','Private railway siding in Nagpur','Private railway siding')])
-  gallery=''.join(f'<a class="sr-frame {cls}" href="{href}"><img src="/assets/{img}.webp" alt="" decoding="async"><span>{label}</span><span class="sr-link-cta">View details {arrow_svg}</span></a>' for cls,href,img,alt,label in [
-   ('founder-frame','/founder','founder-1__sharpen','Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics','Our founder'),
-   ('','/warehouse','warehouse-bg','Open and covered warehousing in Nagpur','Warehousing'),
-   ('center','/steel-stockyard-nagpur','steel','Steel stockyard and overhead EOT cranes','Steel stockyard'),
-   ('','/infrastructures','infrastructure','Swetal Logistics park aerial infrastructure','Infrastructure'),
-   ('','/awards','award','CII SCALE and Tata Steel vendor awards','Awards')])
-  body=f'''<section class="showroom" id="showroom" aria-label="Swetal Logistics virtual warehouse showroom">
-  <div class="sr-stage">
-   <div class="sr-hall"><img src="/assets/warehouse-hall.webp" alt="Inside a sunlit industrial logistics warehouse" width="1344" height="756" fetchpriority="high" decoding="sync"></div>
-   <div class="sr-beam" aria-hidden="true"></div>
-   <canvas id="sr-dust" aria-hidden="true"></canvas>
-   <div class="sr-vignette" aria-hidden="true"></div>
-   <div class="sr-corridor">{aisle}</div>
-   <div class="sr-wall" id="sr-gallery" aria-label="Featured showcase wall">{gallery}</div>
-   <div class="sr-hero">
-    <small>Nagpur · India</small>
-    <h1>Moving India<br>from its <em>centre.</em></h1>
-    <p>Step inside our warehouse. Warehousing, road transport and private rail access at one logistics park in Nagpur.</p>
-    <div class="actions"><a class="btn" href="#services">Browse all services {down_svg}</a><button type="button" id="sr-enter">Explore showroom {diag_svg}</button><button type="button" data-film="Swetal"><b>▶</b> Watch film</button></div>
-   </div>
-   <div class="sr-rail">
-    <span id="sr-label">01 / Entrance</span>
-    <div class="sr-track" aria-hidden="true"><i id="sr-bar"></i></div>
-    <a href="#services">Explore services {down_svg}</a>
-    <button type="button" id="sr-jump">View featured pages {diag_svg}</button>
-   </div>
+  body=f'''<section class="hero home" aria-label="Swetal Logistics highlights">
+  <img class="bg active" src="/assets/road.webp" alt="Road transportation fleet on highway" fetchpriority="high" decoding="sync">
+  <img class="bg" src="/assets/warehouse-bg.webp" alt="Open and covered warehousing in Nagpur" decoding="async">
+  <img class="bg" src="/assets/railwaysiding.webp" alt="Private railway siding in Nagpur" decoding="async">
+  <div class="intro">
+   <small>Nagpur · India</small>
+   <h1>Moving India<br>from its <em>centre.</em></h1>
+   <p>Warehousing, road transport and private rail access at one logistics park in Nagpur.</p>
+   <div class="actions"><a href="#services" class="btn">Explore services {diag_svg}</a><button type="button" data-film="Swetal"><b>▶</b> Watch film</button></div>
+  </div>
+  <div class="rail">
+   <button type="button" aria-label="Previous slide">←</button>
+   <button type="button" aria-label="Next slide">→</button>
+   <span id="count">01 / 03</span>
+   <a id="feature" href="/transportation">Road transportation {arrow_svg}</a>
+   <button type="button" id="pause" aria-label="Pause slideshow">Ⅱ</button>
   </div>
  </section>
   <div class="facts"><div><strong>1.5 million</strong><small>sq ft of warehousing</small></div><div><strong>30+ years</strong><small>in logistics</small></div><div><strong>5,000</strong><small>steel rakes handled</small></div></div>
@@ -226,7 +213,7 @@ for i,(slug,title,desc) in enumerate(data['meta']):
   section+='<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
  extra_bottom=(partners_html+reviews_home) if i==0 else ''
  cta=f'<aside class="cta-band"><div><small>Dispatch &amp; enquiries</small><h2>Plan your shipment</h2><p><a href="https://www.google.com/maps/search/?api=1&amp;query=Swetal+Logistic+Mahalgaon+Nagpur" target="_blank" rel="noopener noreferrer">16 Km Stone, NH-53, Bhandara Road, Nagpur</a> &nbsp;·&nbsp; <a href="tel:+919822202660">+91 98222 02660</a></p></div><a class="btn" href="/contacts">Talk to our team {arrow_svg}</a></aside>' if i!=17 else ''
- preload='<link rel="preload" as="image" href="/assets/mukund-group-logo.png" fetchpriority="high"><link rel="preload" as="image" href="/assets/warehouse-hall.webp" fetchpriority="high">' if i==0 else ''
+ preload='<link rel="preload" as="image" href="/assets/mukund-group-logo.png" fetchpriority="high"><link rel="preload" as="image" href="/assets/road.webp" fetchpriority="high">' if i==0 else ''
  write(paths[i],title,desc,body+'<section id="services">'+section+'</section>'+extra_bottom+cta,preload)
 not_found='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page not found | Swetal Logistics</title></head><body><h1>Page not found</h1><a href="/home">Return to Swetal Logistics</a></body></html>'
 if base_path:
