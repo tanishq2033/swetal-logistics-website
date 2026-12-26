@@ -104,17 +104,27 @@ def write(path,title,desc,body,preload=''):
   'sameAs':['https://www.linkedin.com/showcase/swetal-logistics/']
  }
  structured_data=f'<script type="application/ld+json">{json.dumps(organization,ensure_ascii=False)}</script>' if path=='/home' else ''
- html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Swetal Logistics"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canonical)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:alt" content="Swetal Logistics warehouse in Nagpur"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{esc(image_url)}"><link rel="icon" href="/assets/logo.png">{structured_data}{preload}{fonts}<link rel="stylesheet" href="/site.css?v={css_ver}"><script defer src="/site.js?v={js_ver}"></script></head><body data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
+ body_cls='' if path=='/home' else ' class="inner-page"'
+ html=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Swetal Logistics"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canonical)}"><meta property="og:image" content="{esc(image_url)}"><meta property="og:image:alt" content="Swetal Logistics warehouse in Nagpur"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{esc(image_url)}"><link rel="icon" href="/assets/logo.png">{structured_data}{preload}{fonts}<link rel="stylesheet" href="/site.css?v={css_ver}"><script defer src="/site.js?v={js_ver}"></script></head><body{body_cls} data-base-path="{esc(base_path)}" data-media-base="{esc(media_base_url)}">{intro}{header}<main>{body}</main>{footer}</body></html>'''
  if base_path:
   html=re.sub(r'((?:href|src|poster)=")/',lambda match:match.group(1)+base_path+'/',html)
  file=out/path.strip('/')/'index.html'
  file.parent.mkdir(parents=True,exist_ok=True)
  file.write_text(html)
  if path=='/home':(out/'index.html').write_text(html)
-def hero(title,img,label):
- return f'<section class="hero inner"><img class="bg active" src="/assets/{img}.webp" alt=""><div><a href="/home">Home</a> &nbsp; / &nbsp; {label}<h1>{esc(title)}</h1></div></section>'
+def hero(title,img,label,lead='',jumps=''):
+ lead_html=f'<p class="mh-lead">{esc(lead)}</p>' if lead else ''
+ jump_html=f'<nav class="mh-jumps" aria-label="On this page">{jumps}</nav>' if jumps else ''
+ return f'<section class="hero mono-hero"><div class="mh-copy"><div class="mh-crumb"><a href="/home">Home</a><span>/</span><em>{esc(label)}</em></div><h1>{esc(title)}</h1>{lead_html}{jump_html}</div><figure class="mh-media"><img src="/assets/{img}.webp" alt="{esc(title)}" fetchpriority="high" decoding="sync"><figcaption><span>NH-53 · 16 KM STONE</span><span>NAGPUR · 441202</span></figcaption></figure></section>'
+def spine_page(kpis,content,has_videos=False,has_gallery=False):
+ kpi_html=''.join(f'<div class="sp-kpi"><strong>{esc(val)}</strong><span>{esc(lbl)}</span></div>' for val,lbl in kpis)
+ nav_items=['<a href="#overview">Overview</a>']
+ if has_videos:nav_items.append('<a href="#videos">Videos</a>')
+ if has_gallery:nav_items.append('<a href="#gallery">Gallery</a>')
+ nav_items.append(f'<a class="sp-cta" href="/contacts">Enquire {arrow_svg}</a>')
+ return f'<div class="page-spine"><aside class="spine-rail"><div class="sp-kpis">{kpi_html}</div><nav class="sp-nav" aria-label="Section links">{"".join(nav_items)}</nav></aside><div class="spine-main" id="overview">{content}</div></div>'
 def rows(items):
- return ''.join(f'<article><h3>{esc(k)}</h3><p>{esc(v)}</p></article>' for k,v in items)
+ return '<div class="ed-list">'+''.join(f'<div class="ed-row"><span class="ed-idx">{idx:02d}</span><h3>{esc(k)}</h3><p>{esc(v)}</p></div>' for idx,(k,v) in enumerate(items,1))+'</div>'
 details={
 1:[
  ('Mukund Group','Swetal Logistics — a venture of the Mukund Group (Nagpur) — brings warehousing, private railway siding and road transport together at Mahalgaon. Cargo moves from railway rake into covered or open storage and out by truck from the same site.'),
@@ -230,14 +240,16 @@ galleries={
 def render_gallery(i):
  items=galleries.get(i,[])
  if not items:return ''
- figs=''.join(f'<figure class="pg-item"><img loading="lazy" src="/assets/gallery/{slug}.webp" alt="{esc(cap)}"><figcaption>{esc(cap)}</figcaption></figure>' for slug,cap in items)
- return f'<div class="sec-head sub"><div><small>Gallery</small><h2>Inside operations</h2></div></div><div class="page-gallery">{figs}</div>'
+ cls='contact-sheet feat-first' if len(items)>=4 else 'contact-sheet'
+ figs=''.join(f'<figure class="cs-item"><div class="cs-img"><img loading="lazy" src="/assets/gallery/{slug}.webp" alt="{esc(cap)}"></div><figcaption><span>{idx:02d}</span>{esc(cap)}</figcaption></figure>' for idx,(slug,cap) in enumerate(items,1))
+ return f'<div class="mono-head" id="gallery"><small>Site photographs</small><h2>Inside operations</h2></div><div class="{cls}">{figs}</div>'
 def render_videos(i):
  items=films.get(i,[])
  if not items:return ''
  base_media=media_base_url or '/assets'
- cards_v=''.join(f'<figure class="pv-card"><video controls preload="none" playsinline poster="/assets/posters/{slug}.webp" src="{base_media}/{slug}.mp4"></video><figcaption>{esc(cap)}</figcaption></figure>' for slug,cap in items)
- return f'<div class="sec-head sub"><div><small>Operations in action</small><h2>Videos</h2></div></div><div class="page-videos">{cards_v}</div>'
+ cls='cinema-grid feat-lead' if len(items)==3 else ('cinema-grid solo' if len(items)==1 else 'cinema-grid')
+ cards_v=''.join(f'<figure class="cin-card"><video controls preload="none" playsinline poster="/assets/posters/{slug}.webp" src="{base_media}/{slug}.mp4"></video><figcaption><span>{idx:02d}</span>{esc(cap)}</figcaption></figure>' for idx,(slug,cap) in enumerate(items,1))
+ return f'<section class="cinema-band" id="videos"><div class="mono-head light"><small>Operations in action</small><h2>Facility footage</h2></div><div class="{cls}">{cards_v}</div></section>'
 partners=[
  ('tata','Tata'),
  ('tata-hitachi','Tata Hitachi'),
@@ -271,8 +283,11 @@ def render_reviews(items,inline=False,more_link=False):
 reviews_home=render_reviews(data['testimonials'][:6],more_link=True)
 reviews_all=render_reviews(data['testimonials'],inline=True)
 for i,(slug,title,desc) in enumerate(data['meta']):
- body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics')
- section=f'<p class="lead">{esc(desc)}</p>'
+ jumps_list=['<a href="#overview">Overview</a>']
+ if i in films:jumps_list.append('<a href="#videos">Videos</a>')
+ if i in galleries:jumps_list.append('<a href="#gallery">Gallery</a>')
+ body=hero(names[i],images[i],'Services' if i in services else 'Swetal Logistics',desc if i!=17 else 'Reach our Nagpur operations desk for warehousing, rail siding and fleet dispatch.', ''.join(jumps_list) if i not in (0,2,15,16,17) else '')
+ section=''
  if i==0:
   body=f'''<section class="hero home" aria-label="Swetal Logistics highlights">
   <img class="bg active" src="/assets/road.webp" alt="Road transportation fleet on highway" fetchpriority="high" decoding="sync">
@@ -294,77 +309,63 @@ for i,(slug,title,desc) in enumerate(data['meta']):
  </section>
   <div class="facts"><div><strong>1.5M sq ft</strong><small>Warehousing park</small></div><div><strong>30+ years</strong><small>Operating since 1994</small></div><div><strong>5,000+</strong><small>Steel rakes handled</small></div><div><strong>700+</strong><small>Owned &amp; attached fleet</small></div></div>
   <section class="founder"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904" loading="lazy"></div><div><small>Our founder · Mukund Group</small><h2>Late Shri Mukund Bhai Ved</h2><p>The founder of Mukund Group built a family enterprise in Nagpur rooted in iron and steel trading, reliability and community service. Today the next generation carries that legacy forward across warehousing, private rail handling and road transport.</p><a class="btn" href="/founder">Read his story {arrow_svg}</a></div></section>'''
-  section='<div class="sec-head"><div><small>Our capabilities</small><h2>Logistics services</h2></div><p>Storage, private rail siding and fleet dispatch run from one integrated park on Bhandara Road, Nagpur.</p></div>'+cards(services,indexed=True)+'<div class="sec-head sub"><div><small>Inside Swetal</small><h2>Group &amp; location</h2></div></div>'+cards([1,13,5])
+  section='<div class="svc-split"><aside class="svc-aside"><small>Our capabilities</small><h2>Logistics services</h2><p>Storage, private rail siding and fleet dispatch run from one integrated park on Bhandara Road, Nagpur.</p><a class="btn" href="/contacts">Plan a shipment '+arrow_svg+'</a></aside>'+cards(services,indexed=True)+'</div><div class="sec-head sub"><div><small>Inside Swetal</small><h2>Group &amp; location</h2></div></div>'+cards([1,13,5])
  elif i==2:
-  body=hero(names[i],'infrastructure','Swetal Logistics')
-  founder_story='''
-  <div class="sec-head sub"><div><small>Founder’s story</small><h2>Humble beginnings, unbreakable dreams</h2></div></div>
-  <div class="founder-opening">
-   <blockquote class="founder-quote">“True strength is not only in lifting heavy loads, but in uplifting people with honesty and care.”</blockquote>
-   <div class="founder-bio">
-    <p>Some people build companies. A few build legacies. <strong>Late Shri Mukund Bhai Ved</strong> is one of those rare souls whose story touches both the world of business and the world of spirit. As the founder of the Mukund Group and its well-respected logistics wing, Swetal Logistics, he is proof that strong values and persistent hard work can turn even the toughest challenges into shining opportunities.</p>
-    <p>Late Shri Mukund Bhai Ved’s life began in difficult conditions. Losing his father while still young, he and his family often struggled just to eat a simple meal. Though he sometimes had to skip breakfast, he never skipped the chance to learn, to work, or to dream. He accepted small roles with his uncle, working his way up bit by bit until, in 1969, he made his first bold step as a steel trader. All he had was determination and a deep belief in doing the right thing.</p>
+  body=hero(names[i],'infrastructure','Mukund Group',desc,'<a href="#story">Story</a><a href="#wisdom">Wisdom</a><a href="#timeline">1970–Today</a>')
+  section=f'''<div class="page-spine founder-spine">
+   <aside class="spine-rail founder-rail">
+    <div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div>
+    <blockquote class="rail-quote">“True strength is not only in lifting heavy loads, but in uplifting people with honesty and care.”</blockquote>
+    <div class="sp-kpis compact">
+     <div class="sp-kpi"><strong>1969</strong><span>First step as a steel trader</span></div>
+     <div class="sp-kpi"><strong>3 Gen</strong><span>Mukund Group family legacy</span></div>
+    </div>
+   </aside>
+   <div class="spine-main" id="story">
+    <div class="mono-head first"><small>Founder’s story</small><h2>Humble beginnings, unbreakable dreams</h2></div>
+    <div class="prose-open">
+     <p>Some people build companies. A few build legacies. <strong>Late Shri Mukund Bhai Ved</strong> is one of those rare souls whose story touches both the world of business and the world of spirit. As the founder of the Mukund Group and its well-respected logistics wing, Swetal Logistics, he is proof that strong values and persistent hard work can turn even the toughest challenges into shining opportunities.</p>
+     <p>Late Shri Mukund Bhai Ved’s life began in difficult conditions. Losing his father while still young, he and his family often struggled just to eat a simple meal. Though he sometimes had to skip breakfast, he never skipped the chance to learn, to work, or to dream. He accepted small roles with his uncle, working his way up bit by bit until, in 1969, he made his first bold step as a steel trader. All he had was determination and a deep belief in doing the right thing.</p>
+    </div>
+    <div class="chapter-list">
+     <div class="chapter">
+      <figure class="ch-media"><img loading="lazy" src="/assets/material.webp" alt="Steel coils stored inside the Swetal Logistics warehouse"></figure>
+      <div class="ch-copy"><small>01 · Integrity</small><h3>Building with ethics</h3><p>What sets Mukund Bhai Ved apart is not only his ability to build a successful company but his commitment to honesty. In every deal, he keeps careful records, makes sure that everyone is paid fairly, and always returns what does not belong to him. This attention to ethics is the heart of his success. His partners and customers know him to be a man of his word, and that trust has helped Mukund Group become one of India’s leading names in material handling, warehousing, and logistics.</p></div>
+     </div>
+     <div class="chapter">
+      <figure class="ch-media"><img loading="lazy" src="/assets/gallery/founder-ngo.webp" alt="Late Shri Mukund Bhai Ved at the cow shelter and community initiative"></figure>
+      <div class="ch-copy"><small>02 · Community</small><h3>Business with a big heart</h3><p>Late Shri Mukund Bhai Ved’s kindness comes from his own life experience. He knows what it means to live with little, so he gives freely to those who have less. He has donated to eye hospitals and temples, even built a shelter for cows, schools, old age homes, orphanages, and NGOs.</p><p class="ch-pull">“His business isn’t just about profits—it’s about making lives better.”</p></div>
+     </div>
+     <div class="chapter">
+      <figure class="ch-media"><img loading="lazy" src="/assets/gallery/founder-award.webp" alt="Mukund Group and Swetal Logistics recognition ceremony"></figure>
+      <div class="ch-copy"><small>03 · Legacy</small><h3>The making of Mukund Group and Swetal Logistics</h3><p>Mukund Group is now a respected leader in the world of steel transport, storage, and logistics. The company collaborates with giant firms such as L&amp;T, NTPC, Tata Steel, and Indian Railways. Swetal Logistics, under Ved’s guidance, is known for speed, safety, and service. The future is bright: plans are set to grow into new fields like food, farming, education, and health care.</p></div>
+     </div>
+    </div>
+    <div class="mono-head" id="wisdom"><small>Guiding principles</small><h2>Wisdom for the next generation</h2></div>
+    <div class="wisdom-open">
+     <div><span>01</span><p><strong>“Be ready to start at the bottom.”</strong> Do not dream of reaching the top before you know the basics.</p></div>
+     <div><span>02</span><p>Whatever you do, <strong>learn with patience, work hard,</strong> and success will follow.</p></div>
+     <div><span>03</span><p>Real greatness comes from <strong>staying true to values</strong> and lifting up those around us.</p></div>
+    </div>
+    <p class="prose-note">Through Late Shri Mukund Bhai Ved’s example, we learn that when you rise honestly and work with heart, every step becomes a lasting achievement.</p>
+    <div class="mono-head" id="timeline"><small>Milestones</small><h2>From 1970 to today: a journey of growth and trust</h2></div>
+    <ol class="v-timeline">
+     <li><strong>1970</strong><p>Swetal began its journey by trading iron and steel, laying the foundation of trust and commitment in the industry.</p></li>
+     <li><strong>1980</strong><p>Evolved into a reputed manufacturer of structural and reinforcement steel, achieving BIS, DGSD, and PGCL certifications.</p></li>
+     <li><strong>1990</strong><p>Expanded manufacturing capacity with modern facilities to meet growing national demand.</p></li>
+     <li><strong>2000</strong><p>Forged a strategic alliance with Tata Steel as Consignment Agent, strengthening supply chain capabilities.</p></li>
+     <li><strong>2010</strong><p>Developed an ultra-modern hub stockyard, becoming a key distribution point for Western and Southern India.</p></li>
+     <li><strong>2020</strong><p>Ventured into large-scale warehousing, transportation, crane hiring, and logistics for industry leaders like TELCON and Reliance.</p></li>
+     <li><strong>TODAY</strong><p>Operating a nationwide logistics network, delivering world-class solutions with efficiency, scale, and innovation.</p></li>
+    </ol>
+    <div class="ed-callout">
+     <small>Continuing the legacy</small>
+     <h3>Next generation leadership</h3>
+     <p>His legacy continues through Shailesh Ved (Managing Director), Paresh Ved (Managing Director) and Dharmesh Ved (Managing Director), alongside the third generation — Sukesh Ved, Vrajesh Ved and Krupesh Ved — expanding into new sectors with modern innovation.</p>
+    </div>
    </div>
   </div>
-  <div class="founder-stories">
-   <article class="fs-row">
-    <div class="fs-img"><img loading="lazy" src="/assets/material.webp" alt="Steel coils stored inside the Swetal Logistics warehouse"></div>
-    <div class="fs-copy">
-     <small>01 · Integrity</small>
-     <h3>Building with ethics</h3>
-     <p>What sets Mukund Bhai Ved apart is not only his ability to build a successful company but his commitment to honesty. In every deal, he keeps careful records, makes sure that everyone is paid fairly, and always returns what does not belong to him. This attention to ethics is the heart of his success. His partners and customers know him to be a man of his word, and that trust has helped Mukund Group become one of India’s leading names in material handling, warehousing, and logistics.</p>
-    </div>
-   </article>
-   <article class="fs-row fs-rev">
-    <div class="fs-copy">
-     <small>02 · Community</small>
-     <h3>Business with a big heart</h3>
-     <p>Late Shri Mukund Bhai Ved’s kindness comes from his own life experience. He knows what it means to live with little, so he gives freely to those who have less. He has donated to eye hospitals and temples, even built a shelter for cows, schools, old age homes, orphanages, and NGOs.</p>
-     <p class="fs-pull">“His business isn’t just about profits—it’s about making lives better.”</p>
-    </div>
-    <div class="fs-img"><img loading="lazy" src="/assets/gallery/founder-ngo.webp" alt="Late Shri Mukund Bhai Ved at the cow shelter and community initiative"></div>
-   </article>
-   <article class="fs-row">
-    <div class="fs-img"><img loading="lazy" src="/assets/gallery/founder-award.webp" alt="Mukund Group and Swetal Logistics recognition ceremony"></div>
-    <div class="fs-copy">
-     <small>03 · Legacy</small>
-     <h3>The making of Mukund Group and Swetal Logistics</h3>
-     <p>Mukund Group is now a respected leader in the world of steel transport, storage, and logistics. The company collaborates with giant firms such as L&amp;T, NTPC, Tata Steel, and Indian Railways. Swetal Logistics, under Ved’s guidance, is known for speed, safety, and service. The future is bright: plans are set to grow into new fields like food, farming, education, and health care.</p>
-    </div>
-   </article>
-  </div>
-  <div class="sec-head sub"><div><small>Guiding principles</small><h2>Wisdom for the next generation</h2></div></div>
-  <div class="wisdom-grid">
-   <article class="wisdom-card">
-    <svg class="wisdom-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 10h.01M15 10h.01"/></svg>
-    <p><strong>“Be ready to start at the bottom.”</strong> Do not dream of reaching the top before you know the basics.</p>
-   </article>
-   <article class="wisdom-card">
-    <svg class="wisdom-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9.5" r="2.2"/><path d="M3.5 18.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 18.5c.2-2.2 1.6-3.7 3.8-3.7 1.2 0 2.2.5 2.7 1.4"/></svg>
-    <p>Whatever you do, <strong>learn with patience, work hard,</strong> and success will follow.</p>
-   </article>
-   <article class="wisdom-card">
-    <svg class="wisdom-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-    <p>Real greatness comes from <strong>staying true to values</strong> and lifting up those around us.</p>
-   </article>
-  </div>
-  <p class="wisdom-note">Through Late Shri Mukund Bhai Ved’s example, we learn that when you rise honestly and work with heart, every step becomes a lasting achievement.</p>
-  <div class="sec-head sub"><div><small>Milestones</small><h2>From 1970 to today: a journey of growth and trust</h2></div></div>
-  <ol class="timeline">
-   <li><span class="tl-num">1</span><div class="tl-card"><strong>1970</strong><p>Swetal began its journey by trading iron and steel, laying the foundation of trust and commitment in the industry.</p></div></li>
-   <li><span class="tl-num">2</span><div class="tl-card"><strong>1980</strong><p>Evolved into a reputed manufacturer of structural and reinforcement steel, achieving BIS, DGSD, and PGCL certifications.</p></div></li>
-   <li><span class="tl-num">3</span><div class="tl-card"><strong>1990</strong><p>Expanded manufacturing capacity with modern facilities to meet growing national demand.</p></div></li>
-   <li><span class="tl-num">4</span><div class="tl-card"><strong>2000</strong><p>Forged a strategic alliance with Tata Steel as Consignment Agent, strengthening supply chain capabilities.</p></div></li>
-   <li><span class="tl-num">5</span><div class="tl-card"><strong>2010</strong><p>Developed an ultra-modern hub stockyard, becoming a key distribution point for Western and Southern India.</p></div></li>
-   <li><span class="tl-num">6</span><div class="tl-card"><strong>2020</strong><p>Ventured into large-scale warehousing, transportation, crane hiring, and logistics for industry leaders like TELCON and Reliance.</p></div></li>
-   <li><span class="tl-num">7</span><div class="tl-card"><strong>TODAY</strong><p>Operating a nationwide logistics network, delivering world-class solutions with efficiency, scale, and innovation.</p></div></li>
-  </ol>
-  <article class="founder-next">
-   <small>Continuing the legacy</small>
-   <h3>Next generation leadership</h3>
-   <p>His legacy continues through Shailesh Ved (Managing Director), Paresh Ved (Managing Director) and Dharmesh Ved (Managing Director), alongside the third generation — Sukesh Ved, Vrajesh Ved and Krupesh Ved — expanding into new sectors with modern innovation.</p>
-  </article>'''
-  section=f'<div class="founder founder-inline"><div class="founder-pic"><img src="/assets/founder-1__sharpen.webp" alt="Late Shri Mukund Bhai Ved, founder of Mukund Group and Swetal Logistics" width="852" height="904"></div><div><small>Founder</small><h2>Late Shri Mukund Bhai Ved</h2><p>{esc(desc)}</p></div></div>'+founder_story+'<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
+  <div class="sec-head sub"><div><h2>Explore more</h2></div></div>{explore_cards(i)}'''
  elif i==15:
   section+='<div class="grid">'
   for j,(num,t,d,c,img,date) in enumerate(data['posts']):
@@ -380,180 +381,164 @@ for i,(slug,title,desc) in enumerate(data['meta']):
  elif i==17:
   section=f'''<div class="split"><div><small>Nagpur office</small><h2>Get in touch</h2><div class="contact-list">{contact}</div></div><form id="contact" action="{data['endpoint']}" method="post"><label>Name<input name="name" autocomplete="name" required></label><label>Work email<input type="email" name="email" required></label><label>Phone<input type="tel" name="phone" required pattern="[+0-9 ()\\-]{{7,22}}"></label><label>Company<input name="company"></label><label>Message<textarea name="message"></textarea></label><div class="form-actions"><button class="btn">Send enquiry {arrow_svg}</button><button type="button" class="btn-ghost" id="email">Open in email app {arrow_svg}</button></div><output role="status"></output></form></div><iframe loading="lazy" title="Swetal Logistics, Mahalgaon" src="https://www.google.com/maps?q=Swetal+Logistic+Mahalgaon+Nagpur&amp;output=embed"></iframe>'''
  else:
+  spine_kpis={
+   1:[('1994','Operating since'),('3','Group companies'),('ISO','9001 · 14001 · 45001'),('NH-53','Mahalgaon, Nagpur')],
+   3:[('2024','CII SCALE Award'),('2017–18','Tata Steel Best Vendor'),('2016','Nagpur yard honour'),('ISO','9001 · 14001 · 45001')],
+   4:[('35L MT','SAIL & Tata Steel'),('1L TEUs','CONCOR handled'),('5,000+','Steel rakes'),('₹800 Cr','Auto spares since 2006')],
+   5:[('NH-44','North–South axis'),('NH-53','East–West axis'),('24–30 hrs','To India’s metros'),('Zero Mile','Central India hub')],
+   6:[('30+ yrs','Leadership experience'),('Nagpur','Headquarters'),('24/7','Yard & dispatch ops')],
+   7:[('1.5M sq ft','Total warehousing'),('1M sq ft','Covered sheds'),('2M sq ft','Open bulk yards'),('6','Electronic weighbridges')],
+   8:[('710+','Owned & attached fleet'),('3.5M+ MT','Vidarbha since 2015'),('10.2M MT','National since 2015'),('12,600+','Rakes in 20 years'),('1994','Trusted since')],
+   9:[('5–45 T','EOT overhead cranes'),('3–5 T','Forklift capacity'),('400-bin','Automated stacker'),('15','BT lifts in fleet'),('6','Weighbridges')],
+   10:[('Direct','Indian Railways link'),('Main Line','Bombay–Howrah'),('Zero','Third-party delays'),('NH-53','Direct to yard')],
+   11:[('5,200 MT','Cold storage capacity'),('6','Advanced chambers'),('0°C–12°C','Temp control'),('50,000 sq ft','Dry warehouse annex'),('24/7','CCTV & fire safety')],
+   12:[('4','Core pillars'),('GPS','Tracked dispatch'),('3PL','Integrated Nagpur hub'),('ISO','Certified systems')],
+   13:[('1.5M sq ft','Covered & open park'),('8,000 sq ft','Admin office'),('600 KW','Solar power plant'),('323 KW','HT line + 2×250 KVA DG')],
+   14:[('600 KW','On-site solar plant'),('Rail Shift','Lower road emissions'),('LED / EV','Green logistics drive'),('ESG','Plantation & safety')],
+   18:[('1.5M sq ft','3PL warehouse space'),('60,000+','SKUs managed'),('400-bin','Stacker crane'),('24–30 hrs','Metro reach'),('ISO','9001 · 14001 · 45001')],
+   19:[('5,000+','Steel rakes handled'),('35 lakh','Tonnes SAIL & Tata'),('77 lakh','Tonnes C&F handled'),('5–45 T','EOT cranes'),('6','Weighbridges')],
+   20:[('Vidarbha','Core distribution zone'),('Central India','Next-day reach'),('C&F / CFA','Full stock handling'),('ISO','Quality processes')],
+  }
   custom_pages={
    8:f'''
-   <div class="spec-grid">
-    <article class="spec-card"><small>01 · Fleet Dispatch</small><h3>Inward &amp; outward plant transportation</h3><p>Fleet of GPS-enabled trucks ensuring fast and reliable truck transport of raw materials and finished goods to and from plants and factories.</p></article>
-    <article class="spec-card"><small>02 · Rail &amp; Yard</small><h3>Material handling &amp; rake management</h3><p>Efficient rake handling with experienced manpower and equipment for bulk material loading and unloading.</p></article>
-    <article class="spec-card"><small>03 · Storage</small><h3>Secure storage for bagged &amp; bulk materials</h3><p>1M+ sq. ft. of covered warehouses and 2M+ sq. ft. of open yards for fertilizers, sugar, steel, and other bulk cargo.</p></article>
-    <article class="spec-card"><small>04 · Optimization</small><h3>Customized supply chain optimization</h3><p>End-to-end solutions designed to optimize costs, improve turnaround time, and streamline logistics operations nationally.</p></article>
+   <div class="mono-head first"><small>What we move</small><h2>Four core transport capabilities</h2></div>
+   <div class="ed-list">
+    <div class="ed-row"><span class="ed-idx">01</span><h3>Inward &amp; outward plant transportation</h3><p>Fleet of GPS-enabled trucks ensuring fast and reliable truck transport of raw materials and finished goods to and from plants and factories.</p></div>
+    <div class="ed-row"><span class="ed-idx">02</span><h3>Material handling &amp; rake management</h3><p>Efficient rake handling with experienced manpower and equipment for bulk material loading and unloading.</p></div>
+    <div class="ed-row"><span class="ed-idx">03</span><h3>Secure storage for bagged &amp; bulk materials</h3><p>1M+ sq. ft. of covered warehouses and 2M+ sq. ft. of open yards for fertilizers, sugar, steel, and other bulk cargo.</p></div>
+    <div class="ed-row"><span class="ed-idx">04</span><h3>Customized supply chain optimization</h3><p>End-to-end solutions designed to optimize costs, improve turnaround time, and streamline logistics operations nationally.</p></div>
    </div>
-   <div class="kpi-strip">
-    <div><em>Owned + Attached</em><strong>710+</strong><span>300+ owned &amp; 410 attached trucks</span></div>
-    <div><em>Regional Volume</em><strong>3.5M+ MT</strong><span>Moved locally in Vidarbha since 2015</span></div>
-    <div><em>National Volume</em><strong>10.2M MT</strong><span>Transported across India since 2015</span></div>
-    <div><em>Rail Experience</em><strong>12,600+</strong><span>Railway rakes handled over 20 years</span></div>
-   </div>
-   <div class="split-band rev">
-    <div class="split-body">
-     <small>Fleet &amp; facilities</small>
-     <h3>Equipped for high-volume, safe &amp; sustainable operations</h3>
-     <ul class="check-list">
-      <li>300+ owned and 410 attached vehicles — trailers (27–42 tonnes) &amp; Taurus trucks (20–30 tonnes)</li>
-      <li>Specialized well-bed trailers for body panels &amp; sensitive cargo</li>
-      <li>1M sq. ft. covered warehouses &amp; 2M sq. ft. open yards for bulk cargo</li>
-      <li>350+ acres of open industrial land with private railway sidings</li>
-      <li>LNG trailers for cleaner, eco-friendly long-haul transport</li>
+   <figure class="spread-photo"><img loading="lazy" src="/assets/gallery/trans-6.webp" alt="Swetal Logistics Tata Prima LNG fleet handover"><figcaption>Eco-friendly LNG trailer induction — part of Swetal Logistics’ 710+ owned and attached highway fleet.</figcaption></figure>
+   <div class="mono-head"><small>Fleet &amp; track record</small><h2>Capacity backed by three decades</h2></div>
+   <div class="two-col-ledger">
+    <div>
+     <h4>Fleet &amp; facilities</h4>
+     <ul class="hair-list">
+      <li>300+ owned and 410 attached vehicles — trailers (27–42 tonnes) &amp; Taurus trucks (20–30 tonnes).</li>
+      <li>Specialized well-bed trailers for transporting sensitive materials like body panels.</li>
+      <li>1 million sq. ft. of covered warehouses for bagged cargo.</li>
+      <li>2 million sq. ft. of open storage space for bulk materials.</li>
+      <li>350+ acres of open industrial land with private railway sidings in and around Nagpur.</li>
+      <li>Investment in LNG trailers for eco-friendly transportation.</li>
      </ul>
     </div>
-    <div class="split-media"><img loading="lazy" src="/assets/gallery/trans-6.webp" alt="Swetal Logistics Tata Prima LNG fleet handover"></div>
-   </div>
-   <div class="split-band">
-    <div class="split-media"><img loading="lazy" src="/assets/gallery/trans-3.webp" alt="Forklift loading cargo into transport truck"></div>
-    <div class="split-body dark">
-     <small>Proven track record</small>
-     <h3>Three decades of dependable movement</h3>
-     <ul class="check-list">
-      <li><strong>3.5+ million MT</strong> moved locally in Vidarbha and <strong>10.2 million MT</strong> nationally since 2015</li>
-      <li><strong>12,600+ railway rakes</strong> handled over the past 20 years</li>
-      <li>Trusted by major corporations <strong>since 1994</strong> for reliability &amp; innovation</li>
+    <div>
+     <h4>Proven track record</h4>
+     <ul class="hair-list">
+      <li><strong>3.5+ million MT</strong> transported locally in Vidarbha since 2015.</li>
+      <li><strong>10.2 million MT</strong> transported nationally since 2015.</li>
+      <li><strong>12,600+ railway rakes</strong> handled over the past 20 years.</li>
+      <li>Trusted by major corporations <strong>since 1994</strong>, known across Nagpur for reliability and innovation.</li>
      </ul>
+     <figure class="inline-photo"><img loading="lazy" src="/assets/gallery/trans-3.webp" alt="Forklift loading cargo into transport truck"></figure>
     </div>
    </div>''',
    9:f'''
-   <p class="inline-note">Our material handling equipment includes EOT cranes, forklifts, reach trucks, stacker cranes, dock levelers and BT lifts, supported by six electronic weighbridges for accurate weighing of incoming and outgoing loads.</p>
-   <div class="equip-grid">
-    <article class="equip-card"><div class="eq-img"><img loading="lazy" src="/assets/gallery/mat-1.webp" alt="Overhead EOT crane inside Swetal warehouse"></div><div class="eq-body"><small>Capacity · 5 to 45 Tons</small><h3>EOT Cranes</h3><p>High-capacity EOT cranes for efficient overhead lifting. Ideal for handling heavy containers and industrial goods across expansive warehouse spans.</p></div></article>
-    <article class="equip-card"><div class="eq-img"><img loading="lazy" src="/assets/gallery/mat-2.webp" alt="Godrej forklift operating inside warehouse"></div><div class="eq-body"><small>Capacity · 3 to 5 Tons</small><h3>Forklifts</h3><p>Versatile forklifts designed to manage palletized goods and streamline loading and unloading at docks or storage areas with high maneuverability.</p></div></article>
-    <article class="equip-card"><div class="eq-img"><img loading="lazy" src="/assets/gallery/mat-3.webp" alt="Automated high-bay stacker crane aisle"></div><div class="eq-body"><small>Automated High-Bay</small><h3>Stacker Cranes</h3><p>Fully automated stacker cranes for high-bay warehousing systems. Enhances storage density and operational speed in vertical racking systems.</p></div></article>
-    <article class="equip-card"><div class="eq-img"><img loading="lazy" src="/assets/gallery/wh-3.webp" alt="Narrow aisle racking for reach truck operations"></div><div class="eq-body"><small>High-Reach Storage</small><h3>Reach Trucks</h3><p>Designed for high stacking in narrow aisles. Reach trucks offer extended lift height and reach capabilities, optimizing vertical warehouse storage.</p></div></article>
-    <article class="equip-card"><div class="eq-img"><img loading="lazy" src="/assets/gallery/mat-4.webp" alt="Heavy steel coils and dock loading bay"></div><div class="eq-body"><small>Safe Loading</small><h3>Dock Levelers</h3><p>Heavy-duty dock levelers provide a bridge between loading docks and trucks, ensuring safe and level loading operations across varying truck heights.</p></div></article>
-    <article class="equip-card"><div class="eq-img"><img loading="lazy" src="/assets/gallery/wh-5.webp" alt="Palletized warehouse storage for BT lift handling"></div><div class="eq-body"><small>Compact Handling</small><h3>BT Lifts</h3><p>Compact and reliable BT lifts (15 units in fleet) for smooth movement of goods within close quarters — ideal for short-distance operations and light materials.</p></div></article>
-   </div>''',
-   10:f'''
-   <p class="inline-note">Our privately owned and operated railway siding in Nagpur provides a direct connection to the Indian Railways network. Direct rake unloading and loading without third-party intervention significantly improves turnaround time and cost-efficiency. Rakes unloaded at the siding move straight into our <a href="/steel-stockyard-nagpur">Steel Stockyard</a> or <a href="/warehouse">Warehouse</a> on NH-53, Bhandara Road.</p>
-   <div class="split-band">
-    <div class="split-media"><img loading="lazy" src="/assets/gallery/rail-1.webp" alt="Private railway siding track in Nagpur"></div>
-    <div class="split-body dark">
-     <small>Direct Indian Railways Access</small>
-     <h3>Seamless rake-to-warehouse movement</h3>
-     <ul class="check-list">
-      <li>Dedicated siding for seamless rake operations</li>
-      <li>Reduced handling time and transit delays</li>
-      <li>Secure, compliant and well-supervised yard</li>
-      <li>Connected directly to the Bombay–Howrah Main Line</li>
-     </ul>
-    </div>
+   <div class="mono-head first"><small>Equipment catalog</small><h2>Machinery built for heavy tonnage &amp; high bays</h2></div>
+   <div class="mag-list">
+    <article class="mag-row"><figure><img loading="lazy" src="/assets/gallery/mat-1.webp" alt="Overhead EOT crane inside Swetal warehouse"></figure><div class="mag-copy"><strong>5–45 T</strong><h3>EOT Cranes</h3><p>High-capacity EOT cranes for efficient overhead lifting. Ideal for handling heavy containers and industrial goods across expansive warehouse spans.</p></div></article>
+    <article class="mag-row rev"><figure><img loading="lazy" src="/assets/gallery/mat-2.webp" alt="Godrej forklift operating inside warehouse"></figure><div class="mag-copy"><strong>3–5 T</strong><h3>Forklifts</h3><p>Versatile forklifts designed to manage palletized goods and streamline loading and unloading at docks or storage areas with high maneuverability.</p></div></article>
+    <article class="mag-row"><figure><img loading="lazy" src="/assets/gallery/mat-3.webp" alt="Automated high-bay stacker crane aisle"></figure><div class="mag-copy"><strong>HIGH-BAY</strong><h3>Stacker Cranes</h3><p>Fully automated stacker cranes for high-bay warehousing systems. Enhances storage density and operational speed in vertical racking systems.</p></div></article>
+    <article class="mag-row rev"><figure><img loading="lazy" src="/assets/gallery/wh-3.webp" alt="Narrow aisle racking for reach truck operations"></figure><div class="mag-copy"><strong>VERTICAL</strong><h3>Reach Trucks</h3><p>Designed for high stacking in narrow aisles. Reach trucks offer extended lift height and reach capabilities, optimizing vertical warehouse storage.</p></div></article>
+    <article class="mag-row"><figure><img loading="lazy" src="/assets/gallery/mat-4.webp" alt="Heavy steel coils and dock loading bay"></figure><div class="mag-copy"><strong>DOCK BAY</strong><h3>Dock Levelers</h3><p>Heavy-duty dock levelers provide a bridge between loading docks and trucks, ensuring safe and level loading operations across varying truck heights.</p></div></article>
+    <article class="mag-row rev"><figure><img loading="lazy" src="/assets/gallery/wh-5.webp" alt="Palletized warehouse storage for BT lift handling"></figure><div class="mag-copy"><strong>15 UNITS</strong><h3>BT Lifts</h3><p>Compact and reliable BT lifts for smooth movement of goods within close quarters — ideal for short-distance operations and light materials.</p></div></article>
    </div>
-   <div class="sec-head sub"><div><small>Operational advantage</small><h2>Why our private siding matters</h2></div></div>
-   <div class="spec-grid cols-3">
-    <article class="spec-card"><small>01 · Speed</small><h3>Faster turnaround</h3><p>Streamlined loading and unloading ensures faster delivery schedules without waiting for public terminal slots.</p></article>
-    <article class="spec-card"><small>02 · Savings</small><h3>Cost effective</h3><p>Minimized transit and demurrage charges for bulk transport through direct in-house rake handling.</p></article>
-    <article class="spec-card"><small>03 · Corridor</small><h3>Strategic location</h3><p>Connected directly to the Bombay–Howrah Main Line at the geographical centre of India.</p></article>
+   <p class="prose-note">Supported by six electronic weighbridges (60–100 MT) for accurate weighing of incoming and outgoing loads.</p>''',
+   10:f'''
+   <div class="mono-head first"><small>Direct Indian Railways connection</small><h2>Rake handling with no third party in between</h2></div>
+   <p class="prose-lead">Our privately owned and operated railway siding in Nagpur connects directly to the Indian Railways network — allowing direct rake unloading and loading without third-party intervention. Rakes unloaded here move straight into our <a href="/steel-stockyard-nagpur">Steel Stockyard</a> or <a href="/warehouse">Warehouse</a> on NH-53, Bhandara Road.</p>
+   <figure class="spread-photo"><img loading="lazy" src="/assets/gallery/rail-1.webp" alt="Private railway siding track in Nagpur"><figcaption>Direct siding track infrastructure linked to the Bombay–Howrah Main Line.</figcaption></figure>
+   <div class="ed-list">
+    <div class="ed-row"><span class="ed-idx">01</span><h3>Faster turnaround</h3><p>Streamlined loading and unloading ensures faster delivery schedules without waiting for public terminal slots.</p></div>
+    <div class="ed-row"><span class="ed-idx">02</span><h3>Cost effective</h3><p>Minimized transit and demurrage charges for bulk transport through direct in-house rake handling.</p></div>
+    <div class="ed-row"><span class="ed-idx">03</span><h3>Strategic location</h3><p>Connected directly to the Bombay–Howrah Main Line at the geographical centre of India.</p></div>
+   </div>
+   <div class="dark-strip">
+    <small>Operational standards</small>
+    <ul class="strip-points">
+     <li>Dedicated siding for seamless rake operations</li>
+     <li>Reduced handling time &amp; transit delays</li>
+     <li>Secure, compliant &amp; well-supervised yard</li>
+     <li>Direct link to steel stockyard &amp; warehouses</li>
+    </ul>
    </div>''',
    11:f'''
-   <p class="inline-note">Ideal for food grains, spices, and dry fruits — our hi-tech cold storage in Nagpur maintains optimal temperature and humidity conditions for reliable cold chain logistics.</p>
-   <div class="kpi-strip">
-    <div><em>Capacity</em><strong>5,200 MT</strong><span>Across 6 advanced chambers</span></div>
-    <div><em>Climate</em><strong>0°C–12°C</strong><span>Precision temperature control</span></div>
-    <div><em>Dry Annex</em><strong>50,000 sq ft</strong><span>Ventilated supplementary warehouse</span></div>
-    <div><em>Protection</em><strong>24/7</strong><span>CCTV, fire safety &amp; controlled access</span></div>
+   <div class="mono-head first"><small>Preservation standard</small><h2>Temperature &amp; humidity built for grains, spices &amp; dry fruits</h2></div>
+   <div class="tri-rule">
+    <div><span>01</span><h3>Natural preservation</h3><p>Preserves freshness using energy-efficient cooling and humidity control systems.</p></div>
+    <div><span>02</span><h3>Moisture balanced</h3><p>Maintains natural moisture levels ensuring product integrity and longer shelf life.</p></div>
+    <div><span>03</span><h3>Safe &amp; certified</h3><p>Complies with food safety and hygiene standards, ideal for sensitive perishables.</p></div>
    </div>
-   <div class="spec-grid cols-3">
-    <article class="spec-card"><small>Freshness</small><h3>Natural preservation</h3><p>Preserves freshness using energy-efficient cooling and humidity control systems.</p></article>
-    <article class="spec-card"><small>Integrity</small><h3>Moisture balanced</h3><p>Maintains natural moisture levels ensuring product quality and longer shelf life.</p></article>
-    <article class="spec-card"><small>Compliance</small><h3>Safe &amp; certified</h3><p>Complies with food safety and hygiene standards, ideal for sensitive perishables.</p></article>
-   </div>
-   <div class="sec-head sub"><div><small>Cold chain facility</small><h2>Built for end-to-end perishable care</h2></div></div>
-   <div class="bento-cold">
-    <article class="bc-card wide"><div class="bc-img"><img loading="lazy" src="/assets/gallery/cold-1.webp" alt="Cold storage chambers holding grains and spices"></div><div class="bc-body"><small>01 · Chambers</small><h3>Storage capacity</h3><p>5,200 MT capacity across 6 advanced chambers with automated temperature control ranging from 0°C to 12°C.</p></div></article>
-    <article class="bc-card"><div class="bc-img"><img loading="lazy" src="/assets/gallery/cold-2.webp" alt="Automated conveyor and cold racking aisle"></div><div class="bc-body"><small>02 · Automation</small><h3>Automated conveyor system</h3><p>Conveyor-based loading and unloading enhances efficiency and reduces manual handling time.</p></div></article>
-    <article class="bc-card"><div class="bc-img"><img loading="lazy" src="/assets/gallery/cold-3.webp" alt="Cooling and electrical automation unit"></div><div class="bc-body"><small>03 · Controls</small><h3>Fully automated technology</h3><p>Latest cooling and electrical automation ensures precise temperature control and reduced spoilage risk.</p></div></article>
-    <article class="bc-card"><div class="bc-img"><img loading="lazy" src="/assets/gallery/cold-4.webp" alt="Dry warehouse ventilated bulk storage"></div><div class="bc-body"><small>04 · Supplementary</small><h3>Dry warehouse</h3><p>50,000 sq. ft. ventilated dry warehouse for supplementary storage and packaging needs.</p></div></article>
-    <article class="bc-card"><div class="bc-img"><img loading="lazy" src="/assets/gallery/wh-4.webp" alt="On-site packhouse sorting and dispatch bay"></div><div class="bc-body"><small>05 · Processing</small><h3>Packhouse services</h3><p>On-site packhouse facilities for sorting, grading, packaging, and dispatch of products.</p></div></article>
-    <article class="bc-card"><div class="bc-img"><img loading="lazy" src="/assets/gallery/trans-2.webp" alt="Refrigerated and highway transport fleet"></div><div class="bc-body"><small>06 · Cold Fleet</small><h3>Refrigerated transportation</h3><p>Dedicated fleet of reefer vans supports cold chain logistics, ensuring freshness during transit.</p></div></article>
-    <article class="bc-card wide"><div class="bc-img"><img loading="lazy" src="/assets/gallery/wh-6.webp" alt="Secured Swetal Logistics park perimeter"></div><div class="bc-body"><small>07 · Security</small><h3>Safety &amp; security</h3><p>24/7 CCTV monitoring, fire safety systems, and controlled access protect stored inventory around the clock.</p></div></article>
+   <div class="mono-head"><small>Facility specifications</small><h2>Seven integrated cold-chain modules</h2></div>
+   <div class="thumb-index">
+    <div class="ti-row"><span class="ed-idx">01</span><div class="ti-copy"><h3>Storage capacity</h3><p>5,200 MT capacity across 6 advanced chambers with automated temperature control ranging from 0°C to 12°C.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-1.webp" alt="Cold storage chambers holding grains and spices"></figure></div>
+    <div class="ti-row"><span class="ed-idx">02</span><div class="ti-copy"><h3>Automated conveyor system</h3><p>Conveyor-based loading and unloading enhances efficiency and reduces manual handling time.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-2.webp" alt="Automated conveyor and cold racking aisle"></figure></div>
+    <div class="ti-row"><span class="ed-idx">03</span><div class="ti-copy"><h3>Fully automated technology</h3><p>Latest cooling and electrical automation ensures precise temperature control and reduced spoilage risk.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-3.webp" alt="Cooling and electrical automation unit"></figure></div>
+    <div class="ti-row"><span class="ed-idx">04</span><div class="ti-copy"><h3>Dry warehouse</h3><p>50,000 sq. ft. ventilated dry warehouse for supplementary storage and packaging needs.</p></div><figure><img loading="lazy" src="/assets/gallery/cold-4.webp" alt="Dry warehouse ventilated bulk storage"></figure></div>
+    <div class="ti-row"><span class="ed-idx">05</span><div class="ti-copy"><h3>Packhouse services</h3><p>On-site packhouse facilities for sorting, grading, packaging, and dispatch of products.</p></div><figure><img loading="lazy" src="/assets/gallery/wh-4.webp" alt="On-site packhouse sorting and dispatch bay"></figure></div>
+    <div class="ti-row"><span class="ed-idx">06</span><div class="ti-copy"><h3>Refrigerated transportation</h3><p>Dedicated fleet of reefer vans supports cold chain logistics, ensuring freshness during transit.</p></div><figure><img loading="lazy" src="/assets/gallery/trans-2.webp" alt="Refrigerated and highway transport fleet"></figure></div>
+    <div class="ti-row"><span class="ed-idx">07</span><div class="ti-copy"><h3>Safety &amp; security</h3><p>24/7 CCTV monitoring, fire safety systems, and controlled access protect stored inventory around the clock.</p></div><figure><img loading="lazy" src="/assets/gallery/wh-6.webp" alt="Secured Swetal Logistics park perimeter"></figure></div>
    </div>''',
    12:f'''
-   <p class="inline-note">End-to-end planning and execution of supply chain solutions to suit your operational flow — ensuring efficiency, adaptability, and control at every step. Explore our <a href="/3pl-logistics-nagpur">3PL logistics services in Nagpur</a>.</p>
-   <div class="spec-grid cols-4">
-    <article class="spec-card"><small>01</small><h3>Contract Logistics</h3><p>Efficient inbound, outbound and in-plant logistics operations.</p></article>
-    <article class="spec-card"><small>02</small><h3>Warehousing</h3><p>Smart storage &amp; inventory control systems.</p></article>
-    <article class="spec-card"><small>03</small><h3>Procurement</h3><p>Global sourcing &amp; procurement solutions.</p></article>
-    <article class="spec-card"><small>04</small><h3>Analytics</h3><p>Data-driven decisions for performance boost.</p></article>
+   <div class="mono-head first"><small>Four-pillar execution</small><h2>Planning, storage, sourcing &amp; visibility</h2></div>
+   <p class="prose-lead">End-to-end planning and execution of supply chain solutions to suit your operational flow — ensuring efficiency, adaptability, and control at every step. Explore our <a href="/3pl-logistics-nagpur">3PL logistics services in Nagpur</a>.</p>
+   <div class="ed-list">
+    <div class="ed-row"><span class="ed-idx">01</span><h3>Contract Logistics</h3><p>Efficient inbound, outbound and in-plant logistics operations tailored to your plant cadence.</p></div>
+    <div class="ed-row"><span class="ed-idx">02</span><h3>Warehousing</h3><p>Smart storage and inventory control systems spanning open bulk yards and high-bay racks.</p></div>
+    <div class="ed-row"><span class="ed-idx">03</span><h3>Procurement</h3><p>Global sourcing and supplier consolidation integrated with inbound dispatch planning.</p></div>
+    <div class="ed-row"><span class="ed-idx">04</span><h3>Analytics</h3><p>Data-driven reporting across storage, rail turnaround and onward delivery performance.</p></div>
    </div>
-   <div class="split-band">
-    <div class="split-media"><img loading="lazy" src="/assets/management.webp" alt="Supply chain operations and inventory management"></div>
-    <div class="split-body dark">
-     <small>Unified control</small>
-     <h3>Efficient supply chain management</h3>
-     <p>Track, optimize, and scale your entire supply chain operations from a single platform. Enhance visibility, automate workflows, and ensure timely deliveries across warehousing, rail handling, and road dispatch.</p>
-     <ul class="check-list">
-      <li>Real-time inventory tracking &amp; reporting</li>
-      <li>GPS-enabled fleet visibility across routes</li>
-      <li>Coordinated rake-to-warehouse-to-customer flow</li>
-     </ul>
-    </div>
-   </div>''',
+   <figure class="spread-photo"><img loading="lazy" src="/assets/management.webp" alt="Supply chain operations and inventory management"><figcaption>Track, optimize, and scale operations from a single platform — real-time inventory, GPS fleet visibility, and coordinated rake-to-customer flow.</figcaption></figure>''',
    18:f'''
-   <p class="inline-note">Swetal Logistics is a third-party logistics (3PL) provider based on NH-53, Bhandara Road, Nagpur. Our 3PL services cover storage, handling and transport for manufacturers and distributors from one site: 1.5 million sq ft of covered and open 3PL warehouse space, a private railway siding, a road fleet, cranes, forklifts and weighbridges.</p>
-   <div class="sec-head sub"><div><small>Integrated site</small><h2>3PL services we offer from Nagpur</h2></div></div>
-   <div class="svc-matrix">
-    <a class="svc-row" href="/warehouse"><em class="sr-idx">01</em><strong>3PL warehouse</strong><span>Third-party warehousing in open yards and covered sheds with racking</span>{arrow_svg}</a>
-    <a class="svc-row" href="/material"><em class="sr-idx">02</em><strong>Inventory handling</strong><span>60,000+ SKUs handled, 400-bin stacker crane, reach trucks, pallet trucks</span>{arrow_svg}</a>
-    <a class="svc-row" href="/private-railway"><em class="sr-idx">03</em><strong>Inbound by rail</strong><span>Rakes unloaded directly at our own private railway siding</span>{arrow_svg}</a>
-    <a class="svc-row" href="/transportation"><em class="sr-idx">04</em><strong>Outbound by road</strong><span>Full-load and part-load dispatch across central India</span>{arrow_svg}</a>
-    <a class="svc-row" href="/cold-storage"><em class="sr-idx">05</em><strong>Cold storage</strong><span>Temperature-controlled storage for food grains, spices and dry fruits</span>{arrow_svg}</a>
+   <div class="mono-head first"><small>One integrated site</small><h2>3PL services we offer from Nagpur</h2></div>
+   <div class="link-ledger">
+    <a href="/warehouse"><span>01</span><strong>3PL warehouse</strong><p>Open yards and covered sheds with racking</p>{arrow_svg}</a>
+    <a href="/material"><span>02</span><strong>Inventory handling</strong><p>60,000+ SKUs, 400-bin stacker crane, reach &amp; pallet trucks</p>{arrow_svg}</a>
+    <a href="/private-railway"><span>03</span><strong>Inbound by rail</strong><p>Rakes unloaded directly at our private siding</p>{arrow_svg}</a>
+    <a href="/transportation"><span>04</span><strong>Outbound by road</strong><p>Full-load and part-load dispatch across central India</p>{arrow_svg}</a>
+    <a href="/cold-storage"><span>05</span><strong>Cold storage</strong><p>Temperature-controlled grains, spices &amp; dry fruits</p>{arrow_svg}</a>
    </div>
-   <div class="spec-grid">
-    <article class="spec-card"><small>Sectors served</small><h3>Who uses us</h3><p>Steel, construction, retail, agriculture, paints, tools, chemicals and pharmaceuticals. We have warehoused automobile spare parts since 2006 (₹800 Cr handled).</p></article>
-    <article class="spec-card"><small>Central hub</small><h3>Why run 3PL logistics from Nagpur</h3><p>Nagpur sits where NH-44, NH-53 and NH-47 meet — 24 to 30 hours by road from Mumbai, Delhi, Kolkata and Chennai. <a href="/strategic" style="color:var(--red);font-weight:600">See the Nagpur advantage →</a></p></article>
+   <div class="two-col-ledger">
+    <div><h4>Who uses us</h4><p>Steel, construction, retail, agriculture, paints, tools, chemicals and pharmaceuticals. We have warehoused automobile spare parts since 2006 (₹800 Cr handled).</p></div>
+    <div><h4>Why run 3PL from Nagpur</h4><p>Where NH-44, NH-53 and NH-47 meet — 24 to 30 hours by road from Mumbai, Delhi, Kolkata and Chennai. <a class="text-link" href="/strategic">See the Nagpur advantage →</a></p></div>
    </div>
-   <div class="sec-head sub"><div><small>Common answers</small><h2>3PL questions</h2></div></div>
-   <div class="faq-list">
-    <details class="faq-item"><summary>What is 3PL?</summary><div class="faq-a">Third-party logistics means handing your storage, handling and transport to a specialist company, which runs them from its own facility with its own staff and equipment. You keep ownership of the goods.</div></details>
-    <details class="faq-item"><summary>What is the difference between 3PL and 4PL?</summary><div class="faq-a">A 3PL physically stores and moves your goods. A 4PL manages your whole supply chain on your behalf and may hire several 3PLs to do the physical work.</div></details>
-    <details class="faq-item"><summary>What is the full form of 3PL?</summary><div class="faq-a">3PL stands for third-party logistics.</div></details>
-    <details class="faq-item"><summary>What is 3PL warehousing?</summary><div class="faq-a">It means storing your goods in a warehouse run by a logistics company, which also handles and dispatches them for you.</div></details>
-    <details class="faq-item"><summary>Can you receive my goods by rail?</summary><div class="faq-a">Yes. Rakes are unloaded at our private siding and moved straight into storage. See our <a href="/private-railway">private railway siding</a>.</div></details>
-    <details class="faq-item"><summary>Are you ISO certified?</summary><div class="faq-a">Yes: ISO 9001, ISO 14001 and ISO 45001.</div></details>
+   <div class="mono-head"><small>Common answers</small><h2>3PL questions</h2></div>
+   <div class="hair-faq">
+    <details><summary>What is 3PL?</summary><p>Third-party logistics means handing your storage, handling and transport to a specialist company, which runs them from its own facility with its own staff and equipment. You keep ownership of the goods.</p></details>
+    <details><summary>What is the difference between 3PL and 4PL?</summary><p>A 3PL physically stores and moves your goods. A 4PL manages your whole supply chain on your behalf and may hire several 3PLs to do the physical work.</p></details>
+    <details><summary>What is the full form of 3PL?</summary><p>3PL stands for third-party logistics.</p></details>
+    <details><summary>What is 3PL warehousing?</summary><p>It means storing your goods in a warehouse run by a logistics company, which also handles and dispatches them for you.</p></details>
+    <details><summary>Can you receive my goods by rail?</summary><p>Yes. Rakes are unloaded at our private siding and moved straight into storage. See our <a class="text-link" href="/private-railway">private railway siding</a>.</p></details>
+    <details><summary>Are you ISO certified?</summary><p>Yes: ISO 9001, ISO 14001 and ISO 45001.</p></details>
    </div>''',
    19:f'''
-   <p class="inline-note">Swetal Logistics runs a steel stockyard (steel yard) and steel warehouse on NH-53, Bhandara Road, Nagpur. Steel arrives by rail at our own siding, is unloaded with overhead cranes, stored, and sent on by road.</p>
-   <div class="kpi-strip">
-    <div><em>Rake Volume</em><strong>5,000+</strong><span>Steel rakes handled</span></div>
-    <div><em>SAIL &amp; Tata Steel</em><strong>35 lakh</strong><span>Tonnes transported</span></div>
-    <div><em>Overhead Lifting</em><strong>5–45 tons</strong><span>EOT crane capacity</span></div>
-    <div><em>Weighing</em><strong>6</strong><span>Electronic weighbridges (60–100 MT)</span></div>
-   </div>
-   <div class="sec-head sub"><div><small>Integrated yard</small><h2>Rail to road in one yard</h2></div></div>
-   <ol class="flow-rail">
-    <li><span>01 · Arrival</span><strong>Private rail siding</strong><p>Direct rake handling with no third party in between.</p><a href="/private-railway">View siding {arrow_svg}</a></li>
-    <li><span>02 · Unloading</span><strong>Overhead cranes</strong><p>EOT cranes (5–45 tons) &amp; truck-mounted cranes (8–70 tons).</p><a href="/material">Equipment {arrow_svg}</a></li>
-    <li><span>03 · Storage</span><strong>Weighing &amp; yard</strong><p>Six electronic weighbridges (60–100 MT) inside one secured yard.</p><a href="/warehouse">Warehousing {arrow_svg}</a></li>
-    <li><span>04 · Dispatch</span><strong>Road delivery</strong><p>Onward delivery to plants and customers by our own fleet.</p><a href="/transportation">Fleet {arrow_svg}</a></li>
+   <div class="mono-head first"><small>Integrated steel yard</small><h2>Rail to road in one yard</h2></div>
+   <ol class="seq-rail">
+    <li><span>01</span><strong>Private rail siding</strong><p>Direct rake handling with no third party in between.</p><a href="/private-railway">Siding {arrow_svg}</a></li>
+    <li><span>02</span><strong>Overhead cranes</strong><p>EOT cranes (5–45 T) &amp; truck-mounted cranes (8–70 T).</p><a href="/material">Equipment {arrow_svg}</a></li>
+    <li><span>03</span><strong>Weighing &amp; yard</strong><p>Six electronic weighbridges (60–100 MT) on site.</p><a href="/warehouse">Warehousing {arrow_svg}</a></li>
+    <li><span>04</span><strong>Road delivery</strong><p>Onward dispatch to plants &amp; buyers by our fleet.</p><a href="/transportation">Fleet {arrow_svg}</a></li>
    </ol>
-   <div class="sec-head sub"><div><small>Clients &amp; track record</small><h2>Who we work for</h2></div></div>
-   <div class="spec-grid cols-3">
-    <article class="spec-card"><small>Transport</small><h3>SAIL &amp; Tata Steel</h3><p>35 lakh tonnes transported reliably across central and western India.</p></article>
-    <article class="spec-card"><small>Consignment Agent</small><h3>Tata Steel, Jindal &amp; Ispat</h3><p>77 lakh tonnes handled across long-standing consignment operations.</p></article>
-    <article class="spec-card"><small>Honoured Yard</small><h3>Tata Steel Stockyard</h3><p>Honoured by Tata Steel in 2016 and awarded Best Vendor Service Award for 2017–18.</p></article>
+   <div class="mono-head"><small>Clients &amp; recognition</small><h2>Who we work for</h2></div>
+   <div class="ed-list">
+    <div class="ed-row"><span class="ed-idx">01</span><h3>SAIL &amp; Tata Steel</h3><p>35 lakh tonnes transported reliably across central and western India.</p></div>
+    <div class="ed-row"><span class="ed-idx">02</span><h3>Tata Steel, Jindal &amp; Ispat</h3><p>77 lakh tonnes handled across long-standing consignment agency operations.</p></div>
+    <div class="ed-row"><span class="ed-idx">03</span><h3>Tata Steel Stockyard</h3><p>Honoured by Tata Steel in 2016 and awarded Best Vendor Service Award for 2017–18.</p></div>
    </div>
-   <div class="proof-pair">
-    <article class="proof-card navy"><blockquote>“a benchmark stockyard across all yards of Tata Steel”</blockquote><cite>Amritpal Singh · Tata Steel</cite></article>
-    <article class="proof-card"><blockquote>“a perfect place for a steel logistics park”</blockquote><cite>Anirban Basu · Jindal Steel &amp; Power</cite></article>
+   <div class="quote-band">
+    <figure><blockquote>“a benchmark stockyard across all yards of Tata Steel”</blockquote><figcaption>Amritpal Singh · Tata Steel</figcaption></figure>
+    <figure><blockquote>“a perfect place for a steel logistics park”</blockquote><figcaption>Anirban Basu · Jindal Steel &amp; Power</figcaption></figure>
    </div>
-   <div class="cert-bar">
-    <p><strong>Safety &amp; certification:</strong> ISO 9001, ISO 14001 &amp; ISO 45001 · CII SCALE Award 2024 · Best Vendor Service Award, Tata Steel 2017–18.</p>
-    <a href="/awards">See awards &amp; certifications {arrow_svg}</a>
-   </div>
-   <div class="sec-head sub"><div><small>FAQ</small><h2>Steel stockyard questions</h2></div></div>
-   <div class="faq-list">
-    <details class="faq-item" open><summary>Do you deliver to customers from the yard?</summary><div class="faq-a">Yes, by road. See our <a href="/transportation">steel transportation and road transport</a> services.</div></details>
+   <p class="prose-note"><strong>Safety &amp; certification:</strong> ISO 9001, ISO 14001 &amp; ISO 45001 · CII SCALE Award 2024 · Best Vendor Service Award, Tata Steel 2017–18. <a class="text-link" href="/awards">See awards &amp; certifications →</a></p>
+   <div class="mono-head"><small>FAQ</small><h2>Steel stockyard questions</h2></div>
+   <div class="hair-faq">
+    <details open><summary>Do you deliver to customers from the yard?</summary><p>Yes, by road. See our <a class="text-link" href="/transportation">steel transportation and road transport</a> services.</p></details>
    </div>'''
   }
-  section+=custom_pages[i] if i in custom_pages else rows(details[i])
-  if i==4:section+='<div class="sec-head sub"><div><h2>Project history</h2></div></div>'+''.join('<article>'+esc(record)+'</article>' for record in data['track'])+partners_html.replace('class="partners"','class="partners partners-inline"')+reviews_all
+  inner_content=custom_pages[i] if i in custom_pages else rows(details[i])
+  if i==4:inner_content+='<div class="mono-head"><small>Volume log</small><h2>Project history</h2></div><div class="ed-list">'+''.join(f'<div class="ed-row simple"><span class="ed-idx">{idx:02d}</span><p>{esc(record)}</p></div>' for idx,record in enumerate(data['track'],1))+'</div>'
+  section=spine_page(spine_kpis.get(i,[('NH-53','Nagpur'),('ISO','9001 · 14001 · 45001')]),inner_content,has_videos=(i in films),has_gallery=(i in galleries))
+  if i==4:section+=partners_html.replace('class="partners"','class="partners partners-inline"')+reviews_all
   section+=render_videos(i)
   section+=render_gallery(i)
   section+='<div class="sec-head sub"><div><h2>Explore more</h2></div></div>'+explore_cards(i)
